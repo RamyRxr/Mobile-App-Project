@@ -41,11 +41,11 @@ class EventlyDbHelper(context: Context) : SQLiteOpenHelper(
         val now = System.currentTimeMillis()
         db.beginTransaction()
         try {
-            insertUser(db, 1, "Salma Benali", DatabaseContract.DemoAccounts.ADMIN_EMAIL, "+212 600 00 00 01",
+            insertUser(db, 1, "Rey", DatabaseContract.DemoAccounts.ADMIN_EMAIL, "+212 600 00 00 01",
                 DatabaseContract.DemoAccounts.ADMIN_HASH, DatabaseContract.DemoAccounts.ADMIN_SALT, "ADMIN", now)
-            insertUser(db, 2, "Youssef Amrani", DatabaseContract.DemoAccounts.ORGANIZER_EMAIL, "+212 600 00 00 02",
+            insertUser(db, 2, "Ramy", DatabaseContract.DemoAccounts.ORGANIZER_EMAIL, "+212 600 00 00 02",
                 DatabaseContract.DemoAccounts.ORGANIZER_HASH, DatabaseContract.DemoAccounts.ORGANIZER_SALT, "ORGANIZER", now)
-            insertUser(db, 3, "Nadia Idrissi", DatabaseContract.DemoAccounts.CLIENT_EMAIL, "+212 600 00 00 03",
+            insertUser(db, 3, "Abdou", DatabaseContract.DemoAccounts.CLIENT_EMAIL, "+212 600 00 00 03",
                 DatabaseContract.DemoAccounts.CLIENT_HASH, DatabaseContract.DemoAccounts.CLIENT_SALT, "CLIENT", now)
 
             insertEvent(db, 1, "Sommet Innovation & IA", "Conférence sur l'intelligence artificielle appliquée aux entreprises, avec des intervenants internationaux.",

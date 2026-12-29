@@ -59,11 +59,11 @@ CREATE INDEX idx_bookings_user ON bookings(user_id);
 -- client@evently.app     / Client123!
 
 INSERT INTO users (id, full_name, email, phone, password_hash, password_salt, role, created_at) VALUES
-(1, 'Salma Benali', 'admin@evently.app', '+212 600 00 00 01',
+(1, 'Rey', 'admin@evently.app', '+212 600 00 00 01',
  '9a8v9X1Fc21izYj3IbTQS2wBfeYOKg5iMHtk1fOrzas=', 'c2FsdC1hZG1pbi1ldmVudGx5', 'ADMIN', strftime('%s','now') * 1000),
-(2, 'Youssef Amrani', 'organizer@evently.app', '+212 600 00 00 02',
+(2, 'Ramy', 'organizer@evently.app', '+212 600 00 00 02',
  'Z22qGS1OQuCLzDaakjgowJ593Mic4h4ZhH8BptYtCE4=', 'c2FsdC1vcmdhbml6ZXItZXZlbnRseQ==', 'ORGANIZER', strftime('%s','now') * 1000),
-(3, 'Nadia Idrissi', 'client@evently.app', '+212 600 00 00 03',
+(3, 'Abdou', 'client@evently.app', '+212 600 00 00 03',
  'KtphA6ljYyJpsz1OpClbgI7e5AAkeWtGrKOnRSpUgmI=', 'c2FsdC1jbGllbnQtZXZlbnRseQ==', 'CLIENT', strftime('%s','now') * 1000);
 
 INSERT INTO events (id, title, description, category, location, event_date, capacity, price, status, organizer_id, created_at, updated_at) VALUES

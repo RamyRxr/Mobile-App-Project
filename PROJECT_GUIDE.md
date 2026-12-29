@@ -308,9 +308,9 @@ Note: `schema.sql` uses `strftime('%s','now') * 1000` for dates, while the app's
 
 | Role | Name | E-mail | Password |
 |---|---|---|---|
-| `ADMIN` | Salma Benali | `admin@evently.app` | `Admin123!` |
-| `ORGANIZER` | Youssef Amrani | `organizer@evently.app` | `Organizer123!` |
-| `CLIENT` | Nadia Idrissi | `client@evently.app` | `Client123!` |
+| `ADMIN` | Rey | `admin@evently.app` | `Admin123!` |
+| `ORGANIZER` | Ramy | `organizer@evently.app` | `Organizer123!` |
+| `CLIENT` | Abdou | `client@evently.app` | `Client123!` |
 
 The login screen's **"Comptes de démonstration"** card pre-fills email and password in one tap.
 

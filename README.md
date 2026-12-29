@@ -77,11 +77,11 @@ Les mots de passe sont hachés avec **PBKDF2WithHmacSHA256** (210 000 itération
 
 ### Comptes de démonstration
 
-| Rôle | E-mail | Mot de passe |
-|------|--------|--------------|
-| Administrateur | `admin@evently.app` | `Admin123!` |
-| Organisateur | `organizer@evently.app` | `Organizer123!` |
-| Client | `client@evently.app` | `Client123!` |
+| Rôle | Nom | E-mail | Mot de passe |
+|------|-----|--------|--------------|
+| Administrateur | Rey | `admin@evently.app` | `Admin123!` |
+| Organisateur | Ramy | `organizer@evently.app` | `Organizer123!` |
+| Client | Abdou | `client@evently.app` | `Client123!` |
 
 L'écran de connexion propose de préremplir ces identifiants en un appui. Les données de démonstration (6 événements, 2 réservations) sont insérées au premier lancement.
 
