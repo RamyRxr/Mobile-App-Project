@@ -3,6 +3,7 @@ package com.hqp.evently.data
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.hqp.evently.AppContainer
+import com.hqp.evently.data.db.DatabaseContract
 import com.hqp.evently.data.db.DatabaseContract.DemoAccounts
 import com.hqp.evently.data.model.BookingStatus
 import com.hqp.evently.data.model.DateRange
@@ -65,6 +66,31 @@ class EventlyDbTest {
         assertTrue(container.userRepository.login(DemoAccounts.ADMIN_EMAIL, "WrongPass1!").isFailure)
         container.userRepository.logout()
         assertNull(container.userRepository.currentUser())
+    }
+
+    @Test
+    fun seeds_a_lively_and_consistent_catalogue() {
+        val client = login(DemoAccounts.CLIENT_EMAIL, DemoAccounts.CLIENT_PASSWORD)
+        fun events(range: DateRange) = container.eventRepository.getVisibleEvents(EventFilter(dateRange = range), client)
+        val upcoming = events(DateRange.UPCOMING)
+
+        assertEquals(DatabaseContract.CATEGORIES.toSet(), upcoming.map { it.category }.toSet())
+        assertTrue(events(DateRange.PAST).isNotEmpty())
+        assertTrue(events(DateRange.ALL).all { it.confirmedBookings <= it.capacity })
+        val full = upcoming.first { it.confirmedBookings == it.capacity }
+        assertTrue(container.bookingRepository.book(full.id, client).isFailure)
+        login("emma.laurent@example.com", DemoAccounts.CLIENT_PASSWORD)
+        login("sofia.marchetti@example.com", DemoAccounts.ORGANIZER_PASSWORD)
+    }
+
+    @Test
+    fun lists_upcoming_bookings_before_past_ones() {
+        val client = login(DemoAccounts.CLIENT_EMAIL, DemoAccounts.CLIENT_PASSWORD)
+
+        val isPast = container.bookingRepository.getBookingsForUser(client.id).map { it.isPast() }
+
+        assertTrue(true in isPast && false in isPast)
+        assertEquals(isPast.sorted(), isPast)
     }
 
     @Test
@@ -215,7 +241,7 @@ class EventlyDbTest {
 
         assertTrue(inTenDays.id in ids(EventFilter(dateRange = DateRange.UPCOMING)))
         assertFalse(inTenDays.id in ids(EventFilter(dateRange = DateRange.NEXT_SEVEN_DAYS)))
-        assertTrue(ids(EventFilter(dateRange = DateRange.PAST)).isEmpty())
+        assertFalse(inTenDays.id in ids(EventFilter(dateRange = DateRange.PAST)))
         val mine = container.eventRepository.getVisibleEvents(EventFilter(organizerId = organizer.id), organizer)
         assertTrue(mine.isNotEmpty() && mine.all { it.organizerId == organizer.id })
     }

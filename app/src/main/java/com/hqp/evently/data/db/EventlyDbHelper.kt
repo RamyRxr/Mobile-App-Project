@@ -1,5 +1,6 @@
 package com.hqp.evently.data.db
 
+import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
@@ -7,6 +8,7 @@ import com.hqp.evently.data.db.DatabaseContract.BookingTable
 import com.hqp.evently.data.db.DatabaseContract.EventTable
 import com.hqp.evently.data.db.DatabaseContract.UserTable
 import java.util.Calendar
+import java.util.Locale
 
 class EventlyDbHelper(context: Context) : SQLiteOpenHelper(
     context.applicationContext,
@@ -38,80 +40,72 @@ class EventlyDbHelper(context: Context) : SQLiteOpenHelper(
     }
 
     private fun seedDemoData(db: SQLiteDatabase) {
-        val now = System.currentTimeMillis()
         db.beginTransaction()
         try {
-            insertUser(db, 1, "Rey", DatabaseContract.DemoAccounts.ADMIN_EMAIL, "+212 600 00 00 01",
-                DatabaseContract.DemoAccounts.ADMIN_HASH, DatabaseContract.DemoAccounts.ADMIN_SALT, "ADMIN", now)
-            insertUser(db, 2, "Ramy", DatabaseContract.DemoAccounts.ORGANIZER_EMAIL, "+212 600 00 00 02",
-                DatabaseContract.DemoAccounts.ORGANIZER_HASH, DatabaseContract.DemoAccounts.ORGANIZER_SALT, "ORGANIZER", now)
-            insertUser(db, 3, "Abdou", DatabaseContract.DemoAccounts.CLIENT_EMAIL, "+212 600 00 00 03",
-                DatabaseContract.DemoAccounts.CLIENT_HASH, DatabaseContract.DemoAccounts.CLIENT_SALT, "CLIENT", now)
-
-            insertEvent(db, 1, "Sommet Innovation & IA", "Conférence sur l'intelligence artificielle appliquée aux entreprises, avec des intervenants internationaux.",
-                "Conférence", "Rabat — Palais des Congrès", futureMillis(3, 9, 0), 120, 0.0, "PUBLISHED", 2, now)
-            insertEvent(db, 2, "Atelier Design d'Interfaces", "Session pratique sur les principes de design mobile, la typographie et les micro-interactions.",
-                "Atelier", "Casablanca — Tech Hub", futureMillis(7, 14, 0), 30, 150.0, "PUBLISHED", 2, now)
-            insertEvent(db, 3, "Nuit Jazz au Théâtre", "Concert acoustique avec le quartet Atlas et des invités surprises.",
-                "Concert", "Marrakech — Théâtre Municipal", futureMillis(12, 20, 0), 200, 220.0, "PUBLISHED", 2, now)
-            insertEvent(db, 4, "Marathon Urbain 10 km", "Course ouverte à tous les niveaux avec parcours dans le centre-ville et retrait de dossard.",
-                "Sport", "Tanger — Corniche", futureMillis(18, 8, 30), 300, 50.0, "PUBLISHED", 1, now)
-            insertEvent(db, 5, "Exposition Art Contemporain", "Découverte d'œuvres d'artistes marocains et internationaux, avec visites guidées.",
-                "Exposition", "Fès — Galerie Al Andalus", futureMillis(25, 11, 0), 80, 40.0, "DRAFT", 2, now)
-            insertEvent(db, 6, "Dégustation Cuisine Méditerranéenne", "Soirée gastronomique animée par trois chefs et accords mets-vins.",
-                "Gastronomie", "Agadir — Marina", futureMillis(35, 19, 0), 60, 320.0, "CANCELLED", 1, now)
-
-            insertBooking(db, 1, 1, 3, now)
-            insertBooking(db, 2, 2, 3, now)
+            DemoData.USERS.forEach { insertUser(db, it) }
+            DemoData.EVENTS.forEach { insertEvent(db, it) }
+            DemoData.BOOKINGS.forEachIndexed { index, booking -> insertBooking(db, index + 1L, booking) }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
     }
 
-    private fun insertUser(
-        db: SQLiteDatabase, id: Long, name: String, email: String, phone: String,
-        hash: String, salt: String, role: String, createdAt: Long
-    ) {
-        db.execSQL(
-            "INSERT INTO ${UserTable.NAME} (${UserTable.ID}, ${UserTable.FULL_NAME}, ${UserTable.EMAIL}, " +
-                "${UserTable.PHONE}, ${UserTable.PASSWORD_HASH}, ${UserTable.PASSWORD_SALT}, " +
-                "${UserTable.ROLE}, ${UserTable.CREATED_AT}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            arrayOf(id, name, email, phone, hash, salt, role, createdAt)
-        )
+    private fun insertUser(db: SQLiteDatabase, user: DemoData.DemoUser) {
+        val values = ContentValues().apply {
+            put(UserTable.ID, user.id)
+            put(UserTable.FULL_NAME, user.name)
+            put(UserTable.EMAIL, user.email)
+            put(UserTable.PHONE, String.format(Locale.ROOT, "+212 600 00 00 %02d", user.id))
+            put(UserTable.PASSWORD_HASH, user.hash)
+            put(UserTable.PASSWORD_SALT, user.salt)
+            put(UserTable.ROLE, user.role)
+            put(UserTable.CREATED_AT, daysAgo(user.joinedDaysAgo))
+        }
+        db.insertOrThrow(UserTable.NAME, null, values)
     }
 
-    private fun insertEvent(
-        db: SQLiteDatabase, id: Long, title: String, description: String, category: String,
-        location: String, dateMillis: Long, capacity: Int, price: Double, status: String,
-        organizerId: Long, now: Long
-    ) {
-        db.execSQL(
-            "INSERT INTO ${EventTable.NAME} (${EventTable.ID}, ${EventTable.TITLE}, ${EventTable.DESCRIPTION}, " +
-                "${EventTable.CATEGORY}, ${EventTable.LOCATION}, ${EventTable.EVENT_DATE}, ${EventTable.CAPACITY}, " +
-                "${EventTable.PRICE}, ${EventTable.STATUS}, ${EventTable.ORGANIZER_ID}, " +
-                "${EventTable.CREATED_AT}, ${EventTable.UPDATED_AT}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            arrayOf(id, title, description, category, location, dateMillis, capacity, price, status, organizerId, now, now)
-        )
+    private fun insertEvent(db: SQLiteDatabase, event: DemoData.DemoEvent) {
+        val createdAt = daysAgo(DemoData.EVENTS_CREATED_DAYS_AGO)
+        val values = ContentValues().apply {
+            put(EventTable.ID, event.id)
+            put(EventTable.TITLE, event.title)
+            put(EventTable.DESCRIPTION, event.description)
+            put(EventTable.CATEGORY, event.category)
+            put(EventTable.LOCATION, event.location)
+            put(EventTable.EVENT_DATE, dayAt(event.day, event.hour, event.minute))
+            put(EventTable.CAPACITY, event.capacity)
+            put(EventTable.PRICE, event.price)
+            put(EventTable.STATUS, event.status)
+            put(EventTable.ORGANIZER_ID, event.organizerId)
+            put(EventTable.CREATED_AT, createdAt)
+            put(EventTable.UPDATED_AT, createdAt)
+        }
+        db.insertOrThrow(EventTable.NAME, null, values)
     }
 
-    private fun insertBooking(db: SQLiteDatabase, id: Long, eventId: Long, userId: Long, bookedAt: Long) {
-        db.execSQL(
-            "INSERT INTO ${BookingTable.NAME} (${BookingTable.ID}, ${BookingTable.EVENT_ID}, " +
-                "${BookingTable.USER_ID}, ${BookingTable.STATUS}, ${BookingTable.BOOKED_AT}) VALUES (?, ?, ?, ?, ?)",
-            arrayOf(id, eventId, userId, "CONFIRMED", bookedAt)
-        )
+    private fun insertBooking(db: SQLiteDatabase, id: Long, booking: DemoData.DemoBooking) {
+        val values = ContentValues().apply {
+            put(BookingTable.ID, id)
+            put(BookingTable.EVENT_ID, booking.eventId)
+            put(BookingTable.USER_ID, booking.userId)
+            put(BookingTable.STATUS, booking.status)
+            put(BookingTable.BOOKED_AT, daysAgo(booking.daysAgo))
+        }
+        db.insertOrThrow(BookingTable.NAME, null, values)
     }
 
-    private fun futureMillis(daysAhead: Int, hour: Int, minute: Int): Long {
-        return Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, daysAhead)
+    private fun daysAgo(days: Int): Long =
+        Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -days) }.timeInMillis
+
+    private fun dayAt(daysFromNow: Int, hour: Int, minute: Int): Long =
+        Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, daysFromNow)
             set(Calendar.HOUR_OF_DAY, hour)
             set(Calendar.MINUTE, minute)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
-    }
 
     companion object {
         private const val CREATE_USERS = """

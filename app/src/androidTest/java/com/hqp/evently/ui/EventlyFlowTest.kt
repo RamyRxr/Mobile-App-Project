@@ -6,12 +6,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +21,7 @@ import com.hqp.evently.EventlyApplication
 import com.hqp.evently.MainActivity
 import com.hqp.evently.data.db.DatabaseContract
 import com.hqp.evently.data.db.DatabaseContract.DemoAccounts
+import com.hqp.evently.data.model.BookingStatus
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -65,6 +68,11 @@ class EventlyFlowTest {
         compose.onAllNodes(matcher).onFirst().performClick()
     }
 
+    private fun confirmedBookingsOfClient(): Int {
+        val client = checkNotNull(app.container.userRepository.currentUser())
+        return app.container.bookingRepository.getBookingsForUser(client.id, BookingStatus.CONFIRMED).size
+    }
+
     @Test
     fun demo_account_fills_the_form_and_signs_in() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -85,6 +93,8 @@ class EventlyFlowTest {
     fun client_books_a_place_and_gets_a_ticket() {
         launchAsClient()
         tap("Explorer")
+        waitFor(hasSetTextAction())
+        compose.onNode(hasSetTextAction()).performTextInput("Jazz au")
         tap("Nuit Jazz au Théâtre")
         tap("Réserver")
         tap("Voir mon billet")
@@ -99,8 +109,9 @@ class EventlyFlowTest {
         tap("Billets")
         waitFor(hasText("Événement suspendu"))
         tap("Annuler ma place")
+        val before = confirmedBookingsOfClient()
         tap("Annuler la réservation")
-        waitFor(hasText("Réservation annulée"))
+        compose.waitUntil(TIMEOUT_MS) { confirmedBookingsOfClient() == before - 1 }
     }
 
     @Test

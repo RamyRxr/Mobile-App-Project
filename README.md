@@ -42,7 +42,7 @@ app/src/main/java/com/hqp/evently/
 ├── EventlyApplication.kt           # Conteneur de dépendances
 ├── AppContainer.kt                 # Instance unique DB + repositories
 ├── data/
-│   ├── db/                         # DatabaseContract, EventlyDbHelper (SQLiteOpenHelper + seed)
+│   ├── db/                         # DatabaseContract, EventlyDbHelper (SQLiteOpenHelper), DemoData
 │   ├── model/                      # User, Event, Booking, filtres, rôles, statuts
 │   └── repository/                 # UserRepository, EventRepository, BookingRepository, SessionManager, SettingsManager
 ├── util/                           # PasswordHasher (PBKDF2), Validators, DateFormats, EventDates, Labels
@@ -88,7 +88,9 @@ Les mots de passe sont hachés avec **PBKDF2WithHmacSHA256** (210 000 itération
 | Organisateur | Ramy | `organizer@evently.app` | `Organizer123!` |
 | Client | Abdou | `client@evently.app` | `Client123!` |
 
-L'écran de connexion propose de préremplir ces identifiants en un appui. Les données de démonstration (6 événements, 2 réservations) sont insérées au premier lancement.
+L'écran de connexion propose de préremplir ces identifiants en un appui. Au premier lancement, l'application se remplit de données de démonstration : 31 comptes, 24 événements dans les 6 catégories (à venir, passés, brouillons, annulés, dont un complet) et 344 réservations. Les dates sont calculées à partir du jour d'installation, et toutes les personnes sont fictives.
+
+Les autres organisateurs utilisent le mot de passe `Organizer123!` et les autres clients `Client123!` (par exemple `emma.laurent@example.com`).
 
 ## 5. Compiler et lancer
 
@@ -99,7 +101,7 @@ L'écran de connexion propose de préremplir ces identifiants en un appui. Les d
 ```bash
 ./gradlew assembleDebug
 ./gradlew testDebugUnitTest          # 30 tests unitaires
-./gradlew connectedDebugAndroidTest  # 17 tests instrumentés (émulateur/appareil)
+./gradlew connectedDebugAndroidTest  # 19 tests instrumentés (émulateur/appareil)
 ```
 
 ## 6. Tests

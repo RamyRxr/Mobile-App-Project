@@ -109,6 +109,7 @@ class BookingRepository(private val dbHelper: EventlyDbHelper) {
         return if (rows > 0) Result.success(Unit) else Result.failure(IllegalStateException("Annulation impossible"))
     }
 
+    /** Upcoming events come first, soonest at the top; past ones follow. */
     fun getBookingsForUser(userId: Long, status: BookingStatus? = null): List<Booking> {
         val selection = mutableListOf("b.${BookingTable.USER_ID} = ?")
         val args = mutableListOf(userId.toString())
@@ -119,7 +120,7 @@ class BookingRepository(private val dbHelper: EventlyDbHelper) {
         val sql = """
             $SELECT_COLUMNS
             WHERE ${selection.joinToString(" AND ")}
-            ORDER BY e.${EventTable.EVENT_DATE} ASC
+            ORDER BY e.${EventTable.EVENT_DATE} <= ${System.currentTimeMillis()}, e.${EventTable.EVENT_DATE} ASC
         """.trimIndent()
         return dbHelper.readableDatabase.rawQuery(sql, args.toTypedArray()).use {
             buildList { while (it.moveToNext()) add(it.toBooking()) }

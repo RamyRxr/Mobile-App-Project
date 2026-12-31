@@ -44,7 +44,7 @@
 | Gradle / AGP | 8.11.1 / 8.9.1 |
 | Repository | `https://github.com/RamyRxr/Mobile-App-Project.git` (`main`) |
 
-**Highlights:** 3 user roles, full event CRUD, event booking with capacity enforcement, digital tickets with a QR code, keyword search + category/period/status/organizer filters + 4 sort keys, validated forms with inline errors and Snackbar confirmation, light/dark/system theme, PBKDF2 password hashing, demo data seeded on first launch, 47 passing tests.
+**Highlights:** 3 user roles, full event CRUD, event booking with capacity enforcement, digital tickets with a QR code, keyword search + category/period/status/organizer filters + 4 sort keys, validated forms with inline errors and Snackbar confirmation, light/dark/system theme, PBKDF2 password hashing, demo data seeded on first launch, 49 passing tests.
 
 ---
 
@@ -62,7 +62,7 @@
 | 3 | Database, separation of UI / business logic / data, consistency & validation, error handling, coherent navigation | `data/db`, `data/model`, `data/repository`, `util`, `ui`; `Result<T>` error propagation; SQL constraints & transactions |
 | 4 | Working app, organized & documented source, DB creation script, oral presentation | This guide + `README.md` + `database/schema.sql` + [demo script](#12-live-demo-script) |
 
-**Extra features (bonus):** reservation system with transactional capacity control, cancel/re-book cycle, "Mes billets" with status filter, ticket screen with QR code, attendee list with ticket references for organizers, demo account autofill on login, seeded catalog of 6 events, light/dark/system theme setting, posters drawn in code for each category, adaptive app icon, last-admin protection.
+**Extra features (bonus):** reservation system with transactional capacity control, cancel/re-book cycle, "Mes billets" with status filter, ticket screen with QR code, attendee list with ticket references for organizers, demo account autofill on login, seeded catalog of 24 events and 344 bookings, light/dark/system theme setting, posters drawn in code for each category, adaptive app icon, last-admin protection.
 
 ---
 
@@ -139,7 +139,8 @@ Mobile Project/
 │       │   │   ├── data/
 │       │   │   │   ├── db/
 │       │   │   │   │   ├── DatabaseContract.kt   # Table/column names, DB name/version, demo hashes
-│       │   │   │   │   └── EventlyDbHelper.kt    # SQLiteOpenHelper, schema, indexes, seed
+│       │   │   │   │   ├── EventlyDbHelper.kt    # SQLiteOpenHelper, schema, indexes, seeding
+│       │   │   │   │   └── DemoData.kt          # Sample users, events and bookings
 │       │   │   │   ├── model/
 │       │   │   │   │   ├── Models.kt        # User, Event, Booking, EventFilter, EventInput, enums
 │       │   │   │   │   ├── DateRange.kt     # Period filter and its bounds
@@ -317,7 +318,7 @@ erDiagram
 ```bash
 sqlite3 evently.db < database/schema.sql
 ```
-Note: `schema.sql` uses `strftime('%s','now') * 1000` for dates, while the app's seed offsets demo events into the future relative to first launch (`+3, +7, +12, +18, +25, +35` days). **The app creates its own DB on first launch via `EventlyDbHelper.onCreate()`** — `schema.sql` is provided as the database deliverable and for inspection/standalone use. To reset demo data inside the app, clear the app's data or uninstall it.
+Note: in both `schema.sql` and the app, dates are relative to the day the database is created. **The app creates its own DB on first launch via `EventlyDbHelper.onCreate()`** — `schema.sql` is provided as the database deliverable and for inspection/standalone use. To reset demo data inside the app, clear the app's data or uninstall it.
 
 ### Demo accounts (seeded on first launch)
 
@@ -329,18 +330,38 @@ Note: `schema.sql` uses `strftime('%s','now') * 1000` for dates, while the app's
 
 The login screen's **"Comptes de démonstration"** card pre-fills email and password in one tap.
 
-**Seeded catalog (6 events):**
+The seed also creates 4 more organizers (password `Organizer123!`) and 24 more clients (password `Client123!`), for example `sofia.marchetti@example.com` and `emma.laurent@example.com`. Every account has its own salt. All these people are fictional.
 
-| # | Title | Category | City | Days ahead | Capacity | Price | Status | Organizer |
-|---|---|---|---|---:|---:|---:|---|---|
-| 1 | Sommet Innovation & IA | Conférence | Rabat | +3 | 120 | 0 | PUBLISHED | Organizer |
-| 2 | Atelier Design d'Interfaces | Atelier | Casablanca | +7 | 30 | 150 | PUBLISHED | Organizer |
-| 3 | Nuit Jazz au Théâtre | Concert | Marrakech | +12 | 200 | 220 | PUBLISHED | Organizer |
-| 4 | Marathon Urbain 10 km | Sport | Tanger | +18 | 300 | 50 | PUBLISHED | Admin |
-| 5 | Exposition Art Contemporain | Exposition | Fès | +25 | 80 | 40 | DRAFT | Organizer |
-| 6 | Dégustation Cuisine Méditerranéenne | Gastronomie | Agadir | +35 | 60 | 320 | CANCELLED | Admin |
+**Seeded catalog (24 events):**
 
-**Seeded bookings:** `client@evently.app` has `CONFIRMED` bookings for events #1 and #2.
+| # | Title | Category | Days from install | Booked / capacity | Price | Status | Organizer |
+|---|---|---|---:|---:|---:|---|---|
+| 1 | Sommet Innovation & IA | Conférence | +3 | 23 / 120 | 0 | PUBLISHED | Ramy |
+| 2 | Atelier Design d'Interfaces | Atelier | +7 | 18 / 30 | 150 | PUBLISHED | Ramy |
+| 3 | Nuit Jazz au Théâtre | Concert | +12 | 19 / 200 | 220 | PUBLISHED | Ramy |
+| 4 | Marathon Urbain 10 km | Sport | +18 | 21 / 300 | 50 | PUBLISHED | Rey |
+| 5 | Exposition Art Contemporain | Exposition | +25 | 0 / 80 | 40 | DRAFT | Ramy |
+| 6 | Dégustation Cuisine Méditerranéenne | Gastronomie | +35 | 7 / 60 | 320 | CANCELLED | Rey |
+| 7 | Yoga au Lever du Soleil | Sport | +1 | 16 / 25 | 0 | PUBLISHED | Sofia Marchetti |
+| 8 | Masterclass Pâtisserie Française | Gastronomie | +4 | 12 / 12 | 280 | PUBLISHED | Ramy |
+| 9 | Scène Ouverte Rock & Folk | Concert | +5 | 18 / 90 | 60 | PUBLISHED | Lucas Moreau |
+| 10 | Cybersécurité pour Tous | Conférence | +9 | 13 / 70 | 0 | PUBLISHED | Amara Diallo |
+| 11 | Atelier Photo de Rue | Atelier | +10 | 13 / 15 | 120 | PUBLISHED | Ramy |
+| 12 | Lumières du Désert | Exposition | +14 | 9 / 100 | 30 | PUBLISHED | Elena Petrova |
+| 13 | Tournoi de Padel en Double | Sport | +16 | 20 / 32 | 100 | PUBLISHED | Lucas Moreau |
+| 14 | Festival Électro sur la Plage | Concert | +21 | 24 / 500 | 350 | PUBLISHED | Sofia Marchetti |
+| 15 | Marché des Saveurs du Monde | Gastronomie | +23 | 15 / 250 | 0 | PUBLISHED | Amara Diallo |
+| 16 | Initiation à la Poterie | Atelier | +28 | 6 / 10 | 190 | PUBLISHED | Elena Petrova |
+| 17 | Forum Emploi & Startups | Conférence | +30 | 24 / 400 | 0 | PUBLISHED | Ramy |
+| 18 | Ciné-Concert Symphonique | Concert | +40 | 11 / 350 | 260 | PUBLISHED | Lucas Moreau |
+| 19 | Jeux Vidéo Rétro | Exposition | +44 | 5 / 150 | 45 | PUBLISHED | Sofia Marchetti |
+| 20 | Hackathon Mobile 24 h | Conférence | -6 | 23 / 60 | 0 | PUBLISHED | Ramy |
+| 21 | Fusion Gnawa Live | Concert | -15 | 19 / 180 | 130 | PUBLISHED | Sofia Marchetti |
+| 22 | Brunch Solidaire | Gastronomie | -30 | 17 / 40 | 90 | PUBLISHED | Amara Diallo |
+| 23 | Créer son Premier Podcast | Atelier | +33 | 0 / 12 | 170 | DRAFT | Ramy |
+| 24 | Course de Nuit 5 km | Sport | +11 | 10 / 150 | 70 | CANCELLED | Lucas Moreau |
+
+**Seeded bookings (344):** `client@evently.app` has one of each kind to show: upcoming (#1, #2, #14), past (#20), an event called off by its organizer (#24) and a booking cancelled by the client (#12) that can be booked again. Event #8 is full, so it shows the "complet" case.
 
 Fixed categories used by the event form (`DatabaseContract.CATEGORIES`): `Conférence`, `Atelier`, `Concert`, `Sport`, `Exposition`, `Gastronomie`.
 
@@ -393,7 +414,7 @@ Errors are displayed inline under each field and cleared as soon as the user edi
 | Unit (JVM) | `app/src/test/java/com/hqp/evently/util/LabelsTest.kt` | 3 | Prices, plurals, initials |
 | Unit (JVM) | `app/src/test/java/com/hqp/evently/data/DateRangeTest.kt` | 4 | Bounds of each period filter |
 | Unit (JVM) | `app/src/test/java/com/hqp/evently/data/BookingTest.kt` | 4 | Ticket reference, validity, and when a place can be cancelled |
-| Instrumented (Android) | `app/src/androidTest/java/com/hqp/evently/data/EventlyDbTest.kt` | 10 | Full SQLite + repository integration (see below) |
+| Instrumented (Android) | `app/src/androidTest/java/com/hqp/evently/data/EventlyDbTest.kt` | 12 | Full SQLite + repository integration (see below) |
 | Instrumented (Android) | `app/src/androidTest/java/com/hqp/evently/ui/EventlyFlowTest.kt` | 7 | The real app driven through its screens (see below) |
 
 **Database test cases (`EventlyDbTest`):**
@@ -407,6 +428,8 @@ Errors are displayed inline under each field and cleared as soon as the user edi
 8. `filters_by_period_and_by_organizer` — period and "Moi" filters.
 9. `treats_like_wildcards_in_search_as_plain_text` — searching `%` does not return everything.
 10. `opens_a_ticket_only_for_its_owner` — another account cannot load the booking.
+11. `seeds_a_lively_and_consistent_catalogue` — every category has an upcoming event, no event is over capacity, a full event refuses bookings, extra accounts can sign in.
+12. `lists_upcoming_bookings_before_past_ones` — order of "Mes billets".
 
 **Screen test cases (`EventlyFlowTest`):** demo account sign-in, missing password reported on the form, booking a place and reaching its QR code, leaving an event moved back to draft, no create button for clients, category and date pickers in the event form, messages after the activity is recreated.
 
@@ -415,7 +438,7 @@ Each instrumented test deletes `evently.db` in `@Before` for full isolation, so 
 **Run commands (from the project root):**
 ```bash
 ./gradlew testDebugUnitTest          # 30 unit tests, no device needed
-./gradlew connectedDebugAndroidTest  # 17 instrumented tests, requires emulator/device
+./gradlew connectedDebugAndroidTest  # 19 instrumented tests, requires emulator/device
 ```
 
 ---
@@ -443,7 +466,7 @@ cd "/Users/ramy/Desktop/HQP/Mobile Project"
 ./gradlew assembleDebug                  # builds app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug                   # installs on the connected emulator/device
 ./gradlew testDebugUnitTest              # runs the 30 JVM unit tests
-./gradlew connectedDebugAndroidTest      # runs the 17 instrumented tests on device
+./gradlew connectedDebugAndroidTest      # runs the 19 instrumented tests on device
 ```
 On Windows use `gradlew.bat` instead of `./gradlew`. To install a prebuilt APK manually:
 ```bash
@@ -451,7 +474,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ### Resetting to the initial demo state
-Uninstall the app or use `Settings → Apps → Evently → Storage → Clear data`, then relaunch. `EventlyDbHelper.onCreate()` recreates `evently.db` and re-seeds the 3 accounts, 6 events, and 2 bookings.
+Uninstall the app or use `Settings → Apps → Evently → Storage → Clear data`, then relaunch. `EventlyDbHelper.onCreate()` recreates `evently.db` and re-seeds the 31 accounts, 24 events, and 344 bookings.
 
 ### Inspecting the database
 With the app running on an emulator:
@@ -484,7 +507,7 @@ A 5–7 minute walkthrough covering all mandatory features (also in `README.md` 
 4. **Profile:** edit phone/name, save (confirmation), change password (error on wrong current password, then success), switch to the dark theme, log out, log back in with the new password.
 5. **Register an Organizer** → log in → **Créer un événement** → try an invalid form (short title, past date) to show validation → fill valid data, publish → open detail to see the attendee list → edit → delete.
 6. **Admin** (`admin@evently.app` / `Admin123!`) → `Comptes` tab → change a user's role → try to demote/delete the last admin (protected) → delete a test account.
-7. **Database & security:** show `database/schema.sql` (3 tables, constraints, indexes), `PasswordHasher.kt` (PBKDF2, salt), and mention the 47 passing tests.
+7. **Database & security:** show `database/schema.sql` (3 tables, constraints, indexes), `PasswordHasher.kt` (PBKDF2, salt), and mention the 49 passing tests.
 
 ---
 
