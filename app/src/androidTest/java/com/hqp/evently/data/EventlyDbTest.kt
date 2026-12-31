@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.hqp.evently.AppContainer
 import com.hqp.evently.data.db.DatabaseContract.DemoAccounts
 import com.hqp.evently.data.model.BookingStatus
+import com.hqp.evently.data.model.DateRange
 import com.hqp.evently.data.model.EventFilter
 import com.hqp.evently.data.model.EventInput
 import com.hqp.evently.data.model.EventSortBy
@@ -204,5 +205,41 @@ class EventlyDbTest {
         assertTrue(container.userRepository.updateUserRole(client.id, organizer.id, Role.ADMIN).isFailure)
         assertTrue(container.userRepository.updateUserRole(admin.id, client.id, Role.ORGANIZER).isSuccess)
         assertEquals(Role.ORGANIZER, container.userRepository.getById(client.id)?.role)
+    }
+
+    @Test
+    fun filters_by_period_and_by_organizer() {
+        val organizer = login(DemoAccounts.ORGANIZER_EMAIL, DemoAccounts.ORGANIZER_PASSWORD)
+        val inTenDays = container.eventRepository.create(sampleInput("Dans dix jours"), organizer).getOrThrow()
+        fun ids(filter: EventFilter) = container.eventRepository.getVisibleEvents(filter, organizer).map { it.id }
+
+        assertTrue(inTenDays.id in ids(EventFilter(dateRange = DateRange.UPCOMING)))
+        assertFalse(inTenDays.id in ids(EventFilter(dateRange = DateRange.NEXT_SEVEN_DAYS)))
+        assertTrue(ids(EventFilter(dateRange = DateRange.PAST)).isEmpty())
+        val mine = container.eventRepository.getVisibleEvents(EventFilter(organizerId = organizer.id), organizer)
+        assertTrue(mine.isNotEmpty() && mine.all { it.organizerId == organizer.id })
+    }
+
+    @Test
+    fun treats_like_wildcards_in_search_as_plain_text() {
+        val organizer = login(DemoAccounts.ORGANIZER_EMAIL, DemoAccounts.ORGANIZER_PASSWORD)
+        val discount = container.eventRepository.create(sampleInput("Offre 100% kotlin"), organizer).getOrThrow()
+
+        val found = container.eventRepository.getVisibleEvents(EventFilter(query = "%"), organizer)
+        assertEquals(listOf(discount.id), found.map { it.id })
+        assertTrue(container.eventRepository.getVisibleEvents(EventFilter(query = "_"), organizer).isEmpty())
+    }
+
+    @Test
+    fun opens_a_ticket_only_for_its_owner() {
+        val organizer = login(DemoAccounts.ORGANIZER_EMAIL, DemoAccounts.ORGANIZER_PASSWORD)
+        val client = login(DemoAccounts.CLIENT_EMAIL, DemoAccounts.CLIENT_PASSWORD)
+        val event = container.eventRepository.create(sampleInput(price = 99.5), organizer).getOrThrow()
+        val booking = container.bookingRepository.book(event.id, client).getOrThrow()
+
+        val ticket = container.bookingRepository.getOwnBooking(booking.id, client.id)
+        assertEquals(99.5, ticket!!.eventPrice, 0.0)
+        assertTrue(ticket.hasValidTicket())
+        assertNull(container.bookingRepository.getOwnBooking(booking.id, organizer.id))
     }
 }

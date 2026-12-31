@@ -13,7 +13,6 @@ import com.hqp.evently.data.model.Role
 import com.hqp.evently.data.model.User
 import com.hqp.evently.util.DateFormats
 import com.hqp.evently.util.Validators
-import java.util.Calendar
 
 class EventRepository(private val dbHelper: EventlyDbHelper) {
 
@@ -23,10 +22,11 @@ class EventRepository(private val dbHelper: EventlyDbHelper) {
         val conditions = mutableListOf(visibility)
 
         if (filter.query.isNotBlank()) {
-            val like = "%${filter.query.trim()}%"
+            val like = "%${escapeLike(filter.query.trim())}%"
             conditions.add(
-                "(e.${EventTable.TITLE} LIKE ? OR e.${EventTable.DESCRIPTION} LIKE ? OR " +
-                    "e.${EventTable.CATEGORY} LIKE ? OR e.${EventTable.LOCATION} LIKE ? OR u.${UserTable.FULL_NAME} LIKE ?)"
+                "(e.${EventTable.TITLE} LIKE ? $LIKE_ESCAPE OR e.${EventTable.DESCRIPTION} LIKE ? $LIKE_ESCAPE OR " +
+                    "e.${EventTable.CATEGORY} LIKE ? $LIKE_ESCAPE OR e.${EventTable.LOCATION} LIKE ? $LIKE_ESCAPE OR " +
+                    "u.${UserTable.FULL_NAME} LIKE ? $LIKE_ESCAPE)"
             )
             repeat(5) { args.add(like) }
         }
@@ -38,11 +38,16 @@ class EventRepository(private val dbHelper: EventlyDbHelper) {
             conditions.add("e.${EventTable.STATUS} = ?")
             args.add(it.name)
         }
-        filter.dateFromMillis?.let {
+        filter.organizerId?.let {
+            conditions.add("e.${EventTable.ORGANIZER_ID} = ?")
+            args.add(it.toString())
+        }
+        val period = filter.dateRange.bounds(System.currentTimeMillis())
+        period.fromMillis?.let {
             conditions.add("e.${EventTable.EVENT_DATE} >= ?")
             args.add(it.toString())
         }
-        filter.dateToMillis?.let {
+        period.toMillis?.let {
             conditions.add("e.${EventTable.EVENT_DATE} <= ?")
             args.add(it.toString())
         }
@@ -74,14 +79,6 @@ class EventRepository(private val dbHelper: EventlyDbHelper) {
         Role.ORGANIZER -> "(e.${EventTable.STATUS} = 'PUBLISHED' OR e.${EventTable.ORGANIZER_ID} = ?)" to
             listOf(viewer.id.toString())
         Role.ADMIN -> "1 = 1" to emptyList()
-    }
-
-    fun getCategories(): List<String> {
-        val cursor = dbHelper.readableDatabase.rawQuery(
-            "SELECT DISTINCT ${EventTable.CATEGORY} FROM ${EventTable.NAME} ORDER BY ${EventTable.CATEGORY} COLLATE NOCASE",
-            null
-        )
-        return cursor.use { buildList { while (it.moveToNext()) add(it.getString(0)) } }
     }
 
     fun create(input: EventInput, actor: User): Result<Event> {
@@ -191,15 +188,12 @@ class EventRepository(private val dbHelper: EventlyDbHelper) {
         )
     }
 
-    /** Nearest date boundary for the "Cette semaine" quick filter. */
-    fun startOfNextSevenDays(): Long = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
+    /** Makes `%` and `_` typed by the user match literally instead of acting as wildcards. */
+    private fun escapeLike(text: String): String =
+        text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
     private companion object {
+        const val LIKE_ESCAPE = "ESCAPE '\\'"
         val SELECT_COLUMNS = """
             SELECT e.${EventTable.ID} AS ${EventTable.ID}, e.${EventTable.TITLE} AS ${EventTable.TITLE},
                    e.${EventTable.DESCRIPTION} AS ${EventTable.DESCRIPTION}, e.${EventTable.CATEGORY} AS ${EventTable.CATEGORY},

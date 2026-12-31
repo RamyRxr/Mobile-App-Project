@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hqp.evently.AppContainer
 import com.hqp.evently.data.model.User
+import com.hqp.evently.data.repository.EmailAlreadyUsedException
+import com.hqp.evently.data.repository.ThemeMode
 import com.hqp.evently.ui.MessageBus
 import com.hqp.evently.ui.auth.SessionViewModel
 import com.hqp.evently.util.Validators
@@ -42,6 +44,9 @@ class ProfileViewModel(
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    val themeMode: StateFlow<ThemeMode> = container.settingsManager.themeMode
+    fun setThemeMode(mode: ThemeMode) = container.settingsManager.setThemeMode(mode)
+
     fun setFullName(v: String) { _fullName.value = v; _profileErrors.value = _profileErrors.value - Validators.FIELD_NAME }
     fun setEmail(v: String) { _email.value = v; _profileErrors.value = _profileErrors.value - Validators.FIELD_EMAIL }
     fun setPhone(v: String) { _phone.value = v; _profileErrors.value = _profileErrors.value - Validators.FIELD_PHONE }
@@ -49,7 +54,7 @@ class ProfileViewModel(
     fun setNewPassword(v: String) { _newPassword.value = v; _passwordErrors.value = _passwordErrors.value - Validators.FIELD_PASSWORD }
     fun setConfirmPassword(v: String) { _confirmPassword.value = v; _passwordErrors.value = _passwordErrors.value - Validators.FIELD_CONFIRM_PASSWORD }
 
-    fun saveProfile() {
+    fun saveProfile(onSaved: () -> Unit) {
         val errors = Validators.validateProfile(_fullName.value, _email.value, _phone.value)
         if (errors.isNotEmpty()) { _profileErrors.value = errors; return }
         _isLoading.value = true
@@ -58,14 +63,21 @@ class ProfileViewModel(
             withContext(Dispatchers.Main) {
                 _isLoading.value = false
                 result.fold(
-                    onSuccess = { session.refresh(); messageBus.send("Profil mis à jour") },
-                    onFailure = { messageBus.send(it.message ?: "Mise à jour impossible") }
+                    onSuccess = { session.refresh(); messageBus.send("Profil mis à jour"); onSaved() },
+                    onFailure = { error ->
+                        val message = error.message ?: "Mise à jour impossible"
+                        if (error is EmailAlreadyUsedException) {
+                            _profileErrors.value = mapOf(Validators.FIELD_EMAIL to message)
+                        } else {
+                            messageBus.send(message)
+                        }
+                    }
                 )
             }
         }
     }
 
-    fun changePassword() {
+    fun changePassword(onSaved: () -> Unit) {
         val errors = Validators.validatePasswordChange(
             _currentPassword.value, _newPassword.value, _confirmPassword.value
         )
@@ -81,8 +93,12 @@ class ProfileViewModel(
                         _newPassword.value = ""
                         _confirmPassword.value = ""
                         messageBus.send("Mot de passe modifié")
+                        onSaved()
                     },
-                    onFailure = { messageBus.send(it.message ?: "Modification impossible") }
+                    onFailure = {
+                        _passwordErrors.value =
+                            mapOf(Validators.FIELD_CURRENT_PASSWORD to (it.message ?: "Modification impossible"))
+                    }
                 )
             }
         }

@@ -1,16 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Same ticket as ic_logo, scaled into the adaptive icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M32,36h44a4,4 0,0 1,4 4v34a4,4 0,0 1,-4 4H32a4,4 0,0 1,-4 -4V40a4,4 0,0 1,4 -4z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#4F46E5"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:pathData="M40,28v14M68,28v14M28,50h52M42,62h8M58,62h8M42,72h8" />
+    <group
+        android:pivotX="24"
+        android:pivotY="24"
+        android:rotation="-14"
+        android:scaleX="1.35"
+        android:scaleY="1.35"
+        android:translateX="30"
+        android:translateY="30">
+        <path
+            android:fillColor="#F5B82E"
+            android:pathData="M7,11H28A3.5,3.5 0,0 0,35 11H41A3,3 0,0 1,44 14V34A3,3 0,0 1,41 37H35A3.5,3.5 0,0 0,28 37H7A3,3 0,0 1,4 34V14A3,3 0,0 1,7 11Z" />
+        <path
+            android:fillColor="#05362B"
+            android:pathData="M10,17H23V20.4H14V22.4H21.5V25.6H14V27.6H23V31H10Z" />
+        <path
+            android:pathData="M31.5,18V31"
+            android:strokeWidth="1.8"
+            android:strokeColor="#05362B"
+            android:strokeLineCap="round" />
+    </group>
 </vector>

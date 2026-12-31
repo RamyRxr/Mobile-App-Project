@@ -8,6 +8,9 @@ import com.hqp.evently.data.model.User
 import com.hqp.evently.util.PasswordHasher
 import com.hqp.evently.util.Validators
 
+/** Lets forms attach the message to the e-mail field instead of a generic Snackbar. */
+class EmailAlreadyUsedException : IllegalStateException("Cette adresse e-mail est déjà utilisée")
+
 class UserRepository(
     private val dbHelper: EventlyDbHelper,
     private val session: SessionManager
@@ -60,7 +63,7 @@ class UserRepository(
             onSuccess = { Result.success(it) },
             onFailure = { error ->
                 if (error is SQLiteConstraintException) {
-                    Result.failure(IllegalStateException("Cette adresse e-mail est déjà utilisée"))
+                    Result.failure(EmailAlreadyUsedException())
                 } else {
                     Result.failure(error)
                 }
@@ -109,7 +112,7 @@ class UserRepository(
                 "SELECT ${UserTable.ID} FROM ${UserTable.NAME} WHERE ${UserTable.EMAIL} = ? COLLATE NOCASE AND ${UserTable.ID} != ?",
                 arrayOf(email.trim(), userId.toString())
             ).use { it.moveToFirst() }
-            if (owner) throw IllegalStateException("Cette adresse e-mail est déjà utilisée")
+            if (owner) throw EmailAlreadyUsedException()
 
             val values = android.content.ContentValues().apply {
                 put(UserTable.FULL_NAME, fullName.trim())

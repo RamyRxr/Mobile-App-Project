@@ -1,5 +1,7 @@
 package com.hqp.evently.data.model
 
+import java.util.Locale
+
 data class User(
     val id: Long,
     val fullName: String,
@@ -26,6 +28,8 @@ data class Event(
 ) {
     val spotsLeft: Int get() = (capacity - confirmedBookings).coerceAtLeast(0)
     val isSoldOut: Boolean get() = spotsLeft == 0
+
+    fun isPast(nowMillis: Long = System.currentTimeMillis()): Boolean = eventDateMillis <= nowMillis
 }
 
 data class Booking(
@@ -39,8 +43,22 @@ data class Booking(
     val eventLocation: String = "",
     val eventDateMillis: Long = 0L,
     val eventStatus: EventStatus = EventStatus.DRAFT,
+    val eventPrice: Double = 0.0,
     val userName: String = ""
-)
+) {
+    /** Printed on the ticket and in the organizer's attendee list so both can be matched at the door. */
+    val reference: String get() = String.format(Locale.ROOT, "EVT-%04d-%04d", eventId, id)
+
+    fun isPast(nowMillis: Long = System.currentTimeMillis()): Boolean = eventDateMillis <= nowMillis
+
+    /** A ticket is only usable while the booking stands and the event is still on. */
+    fun hasValidTicket(nowMillis: Long = System.currentTimeMillis()): Boolean =
+        status == BookingStatus.CONFIRMED && eventStatus == EventStatus.PUBLISHED && !isPast(nowMillis)
+
+    /** Also true while the organizer has moved the event back to draft, so nobody is stuck with a place. */
+    fun canCancel(nowMillis: Long = System.currentTimeMillis()): Boolean =
+        status == BookingStatus.CONFIRMED && eventStatus != EventStatus.CANCELLED && !isPast(nowMillis)
+}
 
 enum class EventSortBy(val label: String, val column: String) {
     DATE("Date", "e.event_date"),
@@ -53,8 +71,8 @@ data class EventFilter(
     val query: String = "",
     val category: String? = null,
     val status: EventStatus? = null,
-    val dateFromMillis: Long? = null,
-    val dateToMillis: Long? = null,
+    val dateRange: DateRange = DateRange.ALL,
+    val organizerId: Long? = null,
     val sortBy: EventSortBy = EventSortBy.DATE,
     val ascending: Boolean = true
 )

@@ -36,7 +36,7 @@
 | Language | Kotlin 2.0.21 |
 | Architecture | MVVM-like: Compose UI → ViewModel (`StateFlow`) → Repository → SQLite |
 | Database | Local SQLite `evently.db` (version 1), `SQLiteOpenHelper` + explicit SQL |
-| Dependencies | AndroidX Core, Activity Compose, Lifecycle, Navigation Compose, Compose Material 3, Material Icons Extended |
+| Dependencies | AndroidX Core, Activity Compose, Lifecycle, Navigation Compose, Compose Material 3, Material Icons Extended, ZXing core (QR codes) |
 | Network | None — 100% offline |
 | compileSdk / targetSdk | 36 |
 | minSdk | 26 (Android 8.0 Oreo) |
@@ -44,7 +44,7 @@
 | Gradle / AGP | 8.11.1 / 8.9.1 |
 | Repository | `https://github.com/RamyRxr/Mobile-App-Project.git` (`main`) |
 
-**Highlights:** 3 user roles, full event CRUD, event booking with capacity enforcement, keyword search + category/status/date filters + 4 sort keys, validated forms with inline errors and Snackbar confirmation, PBKDF2 password hashing, demo data seeded on first launch, 23 passing tests.
+**Highlights:** 3 user roles, full event CRUD, event booking with capacity enforcement, digital tickets with a QR code, keyword search + category/period/status/organizer filters + 4 sort keys, validated forms with inline errors and Snackbar confirmation, light/dark/system theme, PBKDF2 password hashing, demo data seeded on first launch, 47 passing tests.
 
 ---
 
@@ -57,12 +57,12 @@
 | 2.3 | CRUD on a main entity (events) | `EventRepository`, `EventListScreen`, `EventDetailScreen`, `EventFormScreen`, `EventFormViewModel`, `EventDetailViewModel` |
 | 2.4 | Several forms, required fields, format validation, error + confirmation messages, feedback after each action | `Validators.kt` (pure validation logic shared by all forms), inline field errors, `MessageBus` → `SnackbarHost` for confirmations/errors, loading states |
 | 2.5 | Search | Parameterized SQL `LIKE` across event **title, description, category, location, and organizer name** |
-| 2.6 | Filtering (category/type, status, date) and sorting | Category chips, status dropdown, "7 prochains jours" date filter, sort by Date / Title / Price / Category with ascending/descending toggle, "Réinitialiser" button |
-| 2.7 | Splash, login/register, home, navigation, list/detail, add/edit forms, profile | 11 Compose routes in `AppNavigation.kt` + bottom navigation bar with role-dependent tabs |
+| 2.6 | Filtering (category/type, status, date) and sorting | Category chips on the list; "Trier et filtrer" sheet with period (À venir, 7 prochains jours, Ce mois-ci, Passés, Toutes les dates), organizer and status filters, sort by Date / Title / Price / Category in either order, "Réinitialiser" button |
+| 2.7 | Splash, login/register, home, navigation, list/detail, add/edit forms, profile | 12 Compose routes in `AppNavigation.kt` + bottom navigation bar with role-dependent tabs |
 | 3 | Database, separation of UI / business logic / data, consistency & validation, error handling, coherent navigation | `data/db`, `data/model`, `data/repository`, `util`, `ui`; `Result<T>` error propagation; SQL constraints & transactions |
 | 4 | Working app, organized & documented source, DB creation script, oral presentation | This guide + `README.md` + `database/schema.sql` + [demo script](#12-live-demo-script) |
 
-**Extra features (bonus):** reservation system with transactional capacity control, cancel/re-book cycle, "Mes réservations" with status filter, attendee list for organizers, demo account autofill on login, seeded catalog of 6 events, light/dark color schemes, adaptive app icon, last-admin protection.
+**Extra features (bonus):** reservation system with transactional capacity control, cancel/re-book cycle, "Mes billets" with status filter, ticket screen with QR code, attendee list with ticket references for organizers, demo account autofill on login, seeded catalog of 6 events, light/dark/system theme setting, posters drawn in code for each category, adaptive app icon, last-admin protection.
 
 ---
 
@@ -79,7 +79,7 @@
 | Book / cancel a place | ✅ | ✅ | ✅ |
 | Create, edit, publish, cancel, delete events | ❌ | Only own | All |
 | Change event capacity/status | ❌ | Only own | All |
-| Access "Utilisateurs" tab, change roles, delete users | ❌ | ❌ | ✅ |
+| Access "Comptes" tab, change roles, delete users | ❌ | ❌ | ✅ |
 
 **Registration rule:** public sign-up can create a `CLIENT` or `ORGANIZER` account, never `ADMIN` (`UserRepository.register` rejects `Role.ADMIN`). Admin accounts exist only via the seed data or a role change by an existing admin.
 
@@ -89,29 +89,37 @@
 
 ## 4. Screens & Navigation
 
-Navigation is declarative with Navigation Compose (`AppNavigation.kt`). `Routes` defines 11 destinations; a `LaunchedEffect` acts as a **route guard** on every navigation change:
+Navigation is declarative with Navigation Compose (`AppNavigation.kt`). `Routes` defines 12 destinations; a `LaunchedEffect` acts as a **route guard** on every navigation change:
 
 - No authenticated user on a protected route → redirect to `login`, clearing the back stack.
+- Signed-in user on `login` → go to `home`. This is what opens the app after a login, so it also works if the phone is rotated meanwhile.
 - Non-admin on `admin_users` → redirect to `home`.
 - `CLIENT` on any `event_form*` route → pop back stack.
 
 | Route | Screen | Purpose |
 |---|---|---|
 | `splash` | `SplashScreen` | Branded launch screen; auto-routes to `home` if session exists, else `login` |
-| `login` | `LoginScreen` | Login form + "Comptes de démonstration" autofill card + link to register |
+| `login` | `LoginScreen` | Login form + "Comptes de démonstration" autofill rows + link to register |
 | `register` | `RegisterScreen` | Full name, email, phone, password, confirmation, role selection (`CLIENT`/`ORGANIZER`) |
-| `home` | `HomeScreen` | Greeting + role badge, hero banner, 3 stat cards, quick actions, upcoming events, recent bookings |
-| `events` | `EventListScreen` | Search bar, sort menu + direction toggle, status menu, "7 prochains jours" chip, category chips, event cards, empty/loading states |
+| `home` | `HomeScreen` | Greeting, the user's next ticket, activity figures and "Créer un événement" for organizers/admins, category tiles, upcoming events |
+| `events?category={category}` | `EventListScreen` | "Explorer": search bar, category chips, "Trier et filtrer" sheet, event cards, "Nouvel événement" button for organizers/admins, empty/loading states |
 | `event_detail/{eventId}` | `EventDetailScreen` | Full details, spots remaining, book/cancel action, publish/cancel/delete for managers, attendee list for owner/admin |
 | `event_form` | `EventFormScreen` | Create event (admin/organizer) |
 | `event_form/{eventId}` | `EventFormScreen` | Edit existing event, pre-filled |
-| `bookings` | `BookingsScreen` | "Mes réservations" with `Toutes / Confirmées / Annulées` filter, cancel & re-book actions |
-| `profile` | `ProfileScreen` | Personal info form, password change form, logout, delete account (with confirmation dialog) |
-| `admin_users` | `UsersScreen` | Admin-only user list with role dropdown and delete action |
+| `bookings` | `BookingsScreen` | "Mes billets" with `Toutes / Confirmées / Annulées` filter, cancel (with confirmation) & re-book actions |
+| `ticket/{bookingId}` | `TicketScreen` | One booking as a ticket: date, place, holder, reference and QR code while it is valid. Only its owner can open it |
+| `profile` | `ProfileScreen` | Personal info form, password change form, appearance (Système / Clair / Sombre), logout, delete account (with confirmation dialog) |
+| `admin_users` | `UsersScreen` | Admin-only user list with a menu per account to change its role or delete it |
 
-**Bottom navigation bar:** `Accueil`, `Événements`, `Réservations`, `Profil`, plus `Utilisateurs` for `ADMIN` only. It is hidden on splash, login, register, detail, and form screens.
+**Bottom navigation bar:** `Accueil`, `Explorer`, `Billets`, `Profil`, plus `Comptes` for `ADMIN` only. It is hidden on splash, login, register, detail, ticket, and form screens.
 
-**Theme:** `EventlyTheme` uses Material 3 indigo palette (`Color.kt` / `Theme.kt`), rounded corners, custom typography weights, `enableEdgeToEdge()`, `android:supportsRtl="true"` and `Icons.AutoMirrored` for directional icons.
+**Visual identity:** the app is built around *printed tickets and posters*.
+- **Colors** (`Color.kt`): deep green for actions, saffron for selection and the create button, each with a light and a dark version.
+- **Categories** (`CategoryStyle.kt`, `EventPoster.kt`): every category has its own color and its own pattern, drawn on a Compose `Canvas`. Events therefore have artwork without image files or network access.
+- **Ticket shape** (`TicketShape.kt`): a custom Compose `Shape` cuts the notches used on event cards, the home ticket and the ticket screen.
+- **Type** (`Theme.kt`): titles use Android's built-in condensed font, body text the default one, so no font file is shipped.
+
+**Theme:** `EventlyTheme` follows the choice made in the profile (`SettingsManager`, stored per device). The app also uses `enableEdgeToEdge()`, `android:supportsRtl="true"` and `Icons.AutoMirrored` for directional icons.
 
 ---
 
@@ -127,39 +135,44 @@ Mobile Project/
 │       │   ├── java/com/hqp/evently/
 │       │   │   ├── MainActivity.kt          # Compose host, MessageBus, SessionViewModel
 │       │   │   ├── EventlyApplication.kt    # Holds the single AppContainer
-│       │   │   ├── AppContainer.kt          # Manual DI: DB + repositories created once
+│       │   │   ├── AppContainer.kt          # Manual DI: DB, repositories, settings, messages
 │       │   │   ├── data/
 │       │   │   │   ├── db/
 │       │   │   │   │   ├── DatabaseContract.kt   # Table/column names, DB name/version, demo hashes
 │       │   │   │   │   └── EventlyDbHelper.kt    # SQLiteOpenHelper, schema, indexes, seed
 │       │   │   │   ├── model/
 │       │   │   │   │   ├── Models.kt        # User, Event, Booking, EventFilter, EventInput, enums
+│       │   │   │   │   ├── DateRange.kt     # Period filter and its bounds
 │       │   │   │   │   └── Role.kt          # Role enum + from()
 │       │   │   │   └── repository/
 │       │   │   │       ├── SessionManager.kt    # SharedPreferences session (id + role)
+│       │   │   │       ├── SettingsManager.kt   # Theme choice
 │       │   │   │       ├── UserRepository.kt    # Auth, profile, password, admin user mgmt
 │       │   │   │       ├── EventRepository.kt   # Visibility, search/filter/sort, CRUD
 │       │   │   │       └── BookingRepository.kt # Booking transaction, capacity, attendee list
 │       │   │   ├── util/
 │       │   │   │   ├── Validators.kt        # All form validation (pure Kotlin)
 │       │   │   │   ├── PasswordHasher.kt    # PBKDF2WithHmacSHA256
-│       │   │   │   └── DateFormats.kt       # "yyyy-MM-dd HH:mm" ↔ epoch millis; display format
+│       │   │   │   ├── DateFormats.kt       # French display formats
+│       │   │   │   ├── EventDates.kt        # Date/time picker ↔ epoch millis
+│       │   │   │   └── Labels.kt            # Prices, plurals, initials
 │       │   │   └── ui/
 │       │   │       ├── MessageBus.kt        # SharedFlow<String> for Snackbar messages
 │       │   │       ├── ViewModelFactory.kt  # rememberViewModel helper
 │       │   │       ├── navigation/AppNavigation.kt
-│       │   │       ├── theme/{Color,Theme}.kt
-│       │   │       ├── components/{CommonComponents,EventCard}.kt
+│       │   │       ├── theme/{Color,Theme,CategoryStyle}.kt
+│       │   │       ├── components/{Badges,Buttons,EventCard,EventPoster,Fields,Layout,TicketShape}.kt
 │       │   │       ├── auth/{SplashScreen,LoginScreen,RegisterScreen,AuthViewModel,SessionViewModel}.kt
 │       │   │       ├── home/{HomeScreen,HomeViewModel}.kt
-│       │   │       ├── events/{EventListScreen,EventListViewModel,EventDetailScreen,EventDetailViewModel,EventFormScreen,EventFormViewModel}.kt
-│       │   │       ├── bookings/{BookingsScreen,BookingsViewModel}.kt
+│       │   │       ├── events/{EventListScreen,EventListViewModel,EventFilterSheet,EventDetailScreen,EventDetailViewModel,AttendeeList,EventFormScreen,EventFormViewModel,DateTimeDialogs}.kt
+│       │   │       ├── bookings/{BookingsScreen,BookingsViewModel,TicketScreen,TicketViewModel,QrCode}.kt
 │       │   │       ├── profile/{ProfileScreen,ProfileViewModel}.kt
 │       │   │       └── admin/{UsersScreen,AdminViewModel}.kt
 │       │   └── res/                         # strings, themes, launcher icon
-│       ├── test/                            # JVM unit tests (Validators, PasswordHasher)
-│       └── androidTest/                     # Instrumented SQLite tests (EventlyDbTest)
+│       ├── test/                            # JVM unit tests
+│       └── androidTest/                     # Instrumented tests (EventlyDbTest, EventlyFlowTest)
 ├── database/schema.sql                     # Standalone SQLite creation + demo seed script
+├── docs/screenshots/                       # Images used by the README
 ├── gradle/wrapper/                          # Gradle 8.11.1 wrapper (no global Gradle needed)
 ├── README.md                                # French quick reference + presentation script
 ├── PROJECT_GUIDE.md                         # This document
@@ -193,7 +206,7 @@ Mobile Project/
 ## 6. How It Works — End-to-End Flows
 
 ### 6.1 App startup & session restoration
-1. `MainActivity` sets Compose content with `EventlyTheme`, creates `MessageBus` and `SessionViewModel`.
+1. `MainActivity` sets Compose content with `EventlyTheme` and creates `SessionViewModel`. The `MessageBus` lives in `AppContainer`, so messages survive a rotation.
 2. `SessionViewModel` reads `evently_session` SharedPreferences (`user_id`, `role`) and calls `UserRepository.currentUser()` to load the full `User` from SQLite; if the row no longer exists, the session is cleared.
 3. `EventlyApp` starts at `splash`. `SplashScreen` waits briefly, then routes to `home` if `user != null`, otherwise `login`.
 4. Route guards in `AppNavigation` prevent an unauthenticated user from reaching any other destination even via back-stack manipulation.
@@ -202,7 +215,7 @@ Mobile Project/
 `LoginScreen` → `AuthViewModel.login()` → `Validators.validateLogin` → `UserRepository.login()`:
 1. Looks up the user by email with `WHERE email = ? COLLATE NOCASE` (case-insensitive, parameterized).
 2. Verifies the password with `PasswordHasher.verify(input, storedHash, storedSalt)` using constant-time `MessageDigest.isEqual`.
-3. On success saves `(user.id, user.role)` via `SessionManager`, refreshes `SessionViewModel`, shows `"Bienvenue, <name> !"`, and navigates to `home`.
+3. On success saves `(user.id, user.role)` via `SessionManager`, refreshes `SessionViewModel`, and shows `"Bienvenue, <name> !"`. The route guard sees the new user and opens `home`.
 4. On failure shows a generic `"E-mail ou mot de passe incorrect"` (does not reveal whether the email exists).
 
 ### 6.3 Registration
@@ -213,17 +226,17 @@ Mobile Project/
 4. Returns to the login screen with a confirmation Snackbar — registration does **not** auto-login.
 
 ### 6.4 Browsing, searching, filtering & sorting events
-`EventListScreen` holds an `EventFilter` in `EventListViewModel` (`query`, `category`, `status`, `dateFromMillis`, `dateToMillis`, `sortBy`, `ascending`). Every change cancels the previous IO job and calls `EventRepository.getVisibleEvents(filter, viewer)`:
+`EventListScreen` holds an `EventFilter` in `EventListViewModel` (`query`, `category`, `status`, `dateRange`, `organizerId`, `sortBy`, `ascending`). Every change cancels the previous IO job and calls `EventRepository.getVisibleEvents(filter, viewer)`:
 
 1. **Visibility first:** `CLIENT`/guest sees `status = 'PUBLISHED'`; `ORGANIZER` sees all published events plus their own drafts/cancellations; `ADMIN` sees everything (`1 = 1`).
-2. **Search:** optional `LIKE '%query%'` on 5 columns (title, description, category, location, organizer full name).
-3. **Filters:** exact category, exact status, `event_date >= dateFromMillis`, `event_date <= dateToMillis`. The "7 prochains jours" chip sets `dateFromMillis` to the start of today.
+2. **Search:** optional `LIKE '%query%'` on 5 columns (title, description, category, location, organizer full name). `%` and `_` typed by the user are escaped, so they match literally.
+3. **Filters:** exact category, exact status, organizer, and a period. `DateRange.bounds()` turns the period into two inclusive timestamps for `event_date`. The list opens on "À venir".
 4. **Sorting:** `ORDER BY <safe enum column> ASC|DESC, e.id ASC`, where the column comes from the fixed `EventSortBy` enum (`DATE`, `TITLE`, `PRICE`, `CATEGORY`) — never raw user text, so no SQL injection.
 5. The `SELECT` also joins `users` for organizer name and uses two correlated subqueries to compute `confirmed_bookings` and `booked_by_user` for the current viewer.
 
 ### 6.5 Creating or editing an event
 `EventFormScreen` / `EventFormViewModel` → `Validators.validateEvent` → `EventRepository.create` / `update`:
-1. Form defaults: category `"Conférence"`, date 7 days ahead at 18:00, capacity `50`, price `0`, status `PUBLISHED`; date picker dialog supports `yyyy-MM-dd HH:mm`.
+1. Form defaults: category `"Conférence"`, date 7 days ahead at 18:00, capacity `50`, price `0`, status `PUBLISHED`; date and time are chosen in Material 3 dialogs.
 2. `create` requires `ADMIN` or `ORGANIZER`, sets `organizer_id = actor.id`, `created_at`, `updated_at`.
 3. `update` checks ownership (`ADMIN` or `organizer_id == actor.id`), refuses to lower capacity below `confirmedBookings`, and allows keeping a past date only if unchanged (so an organizer can still cancel a past event).
 4. Success sends `"Événement créé avec succès"` / `"Événement mis à jour"` and pops back.
@@ -236,7 +249,9 @@ Mobile Project/
 4. Either flips the existing `CANCELLED` row back to `CONFIRMED` or inserts a new row; marks transaction successful.
 5. UI reloads the event (updated `spotsLeft`, `isBookedByCurrentUser`) and shows `"Réservation confirmée !"`.
 
-`cancel()` flips status to `CANCELLED` after verifying ownership (or `ADMIN`) and that it isn't already cancelled. From `BookingsScreen` the user can cancel and later re-book with one tap.
+`cancel()` flips status to `CANCELLED` after verifying ownership (or `ADMIN`) and that it isn't already cancelled. From `BookingsScreen` the user can cancel (after a confirmation) and later re-book with one tap. If the organizer moves the event back to draft, the booking is shown as "Événement suspendu": the ticket is no longer valid but the place can still be given up.
+
+**Ticket:** `TicketScreen` shows a reference such as `EVT-0003-0007` (event id, booking id). `QrCode.kt` asks ZXing for the matrix of black and white modules and draws it on a `Canvas`. The organizer sees the same reference in the attendee list and can match it at the door.
 
 ### 6.7 Profile, password & account deletion
 `ProfileViewModel` → `UserRepository`:
@@ -245,7 +260,7 @@ Mobile Project/
 - `deleteAccount` shows an `AlertDialog` first, then deletes in one transaction: bookings on organized events + own bookings → organized events → user row → clears session. The last admin is protected.
 
 ### 6.8 Admin user management
-`UsersScreen` / `AdminViewModel` lists all users (sorted by name), allows changing any role via a dropdown and deleting any account, with last-admin protection and session refresh when needed.
+`UsersScreen` / `AdminViewModel` lists all users (sorted by name), allows changing any role from a menu and deleting any account, with last-admin protection and session refresh when needed.
 
 ---
 
@@ -359,11 +374,12 @@ Errors are displayed inline under each field and cleared as soon as the user edi
 ## 9. Security & Data Integrity
 
 - **Password storage:** `PBKDF2WithHmacSHA256`, 210,000 iterations, 256-bit key, unique 16-byte `SecureRandom` salt per account, Base64-encoded hash + salt. Plaintext passwords are never stored. `PBEKeySpec.clearPassword()` wipes the char array; verification uses constant-time comparison.
+- **Backups:** `allowBackup="false"` keeps the database and session out of cloud backups.
 - **Session:** `SharedPreferences` (`evently_session`) stores only `user_id` and `role` — no credentials, tokens, or password hashes. `SessionViewModel` always resolves the current `User` from the database and clears stale sessions.
 - **Authorization at three layers:** UI navigation guards, ViewModel/manager checks (`canManage`, `canPublish`), and repository ownership/role checks. Every mutating repository method re-checks permissions, so UI bypasses cannot escalate privileges.
 - **SQL injection prevention:** all queries use `rawQuery` with `?` placeholders and bound arguments, or `ContentValues`/`update`/`delete` with selection args. Sort columns come only from the fixed `EventSortBy` enum.
 - **Data consistency:** `CHECK`, `UNIQUE`, `NOT NULL`, foreign keys with cascade, explicit `beginTransaction()` / `setTransactionSuccessful()` / `endTransaction()` for booking creation and cascading user deletion.
-- **Privacy:** clients only see `PUBLISHED` events; attendee lists are restricted to the event's organizer and admins; login errors do not disclose which field was wrong.
+- **Privacy:** clients only see `PUBLISHED` events; attendee lists are restricted to the event's organizer and admins; a ticket opens only for its owner; login errors do not disclose which field was wrong.
 
 ---
 
@@ -373,9 +389,14 @@ Errors are displayed inline under each field and cleared as soon as the user edi
 |---|---|---:|---|
 | Unit (JVM) | `app/src/test/java/com/hqp/evently/util/ValidatorsTest.kt` | 12 | Registration/login/profile/event validation, email/phone/date parsing, capacity/price boundaries |
 | Unit (JVM) | `app/src/test/java/com/hqp/evently/util/PasswordHasherTest.kt` | 4 | PBKDF2 hashing, unique salts, verification with correct/incorrect password, known vectors |
-| Instrumented (Android) | `app/src/androidTest/java/com/hqp/evently/data/EventlyDbTest.kt` | 7 | Full SQLite + repository integration (see below) |
+| Unit (JVM) | `app/src/test/java/com/hqp/evently/util/EventDatesTest.kt` | 3 | Date picker conversions across time zones |
+| Unit (JVM) | `app/src/test/java/com/hqp/evently/util/LabelsTest.kt` | 3 | Prices, plurals, initials |
+| Unit (JVM) | `app/src/test/java/com/hqp/evently/data/DateRangeTest.kt` | 4 | Bounds of each period filter |
+| Unit (JVM) | `app/src/test/java/com/hqp/evently/data/BookingTest.kt` | 4 | Ticket reference, validity, and when a place can be cancelled |
+| Instrumented (Android) | `app/src/androidTest/java/com/hqp/evently/data/EventlyDbTest.kt` | 10 | Full SQLite + repository integration (see below) |
+| Instrumented (Android) | `app/src/androidTest/java/com/hqp/evently/ui/EventlyFlowTest.kt` | 7 | The real app driven through its screens (see below) |
 
-**Instrumented test cases:**
+**Database test cases (`EventlyDbTest`):**
 1. `seeds_demo_accounts_and_authenticates` — demo seed, login success/failure, logout.
 2. `registers_updates_profile_and_changes_password` — registration, duplicate email (case-insensitive) rejection, admin self-registration rejection, profile update, password change, account deletion.
 3. `performs_event_crud_search_filter_and_sort` — create, keyword search, category filter, descending price sort, update, delete.
@@ -383,13 +404,18 @@ Errors are displayed inline under each field and cleared as soon as the user edi
 5. `protects_booking_capacity_and_hides_unpublished_events_from_clients` — cannot reduce capacity below confirmed bookings; cancelled event hidden from client but visible to organizer.
 6. `allows_status_update_on_past_events_without_changing_date` — status change on past event with unchanged date.
 7. `enforces_role_based_access` — client cannot create/update/delete events or change roles; admin can promote a user.
+8. `filters_by_period_and_by_organizer` — period and "Moi" filters.
+9. `treats_like_wildcards_in_search_as_plain_text` — searching `%` does not return everything.
+10. `opens_a_ticket_only_for_its_owner` — another account cannot load the booking.
 
-Each instrumented test deletes `evently.db` in `@Before` for full isolation.
+**Screen test cases (`EventlyFlowTest`):** demo account sign-in, missing password reported on the form, booking a place and reaching its QR code, leaving an event moved back to draft, no create button for clients, category and date pickers in the event form, messages after the activity is recreated.
+
+Each instrumented test deletes `evently.db` in `@Before` for full isolation, so running them resets the app's data on that device.
 
 **Run commands (from the project root):**
 ```bash
-./gradlew testDebugUnitTest          # 16 unit tests, no device needed
-./gradlew connectedDebugAndroidTest  # 7 instrumented tests, requires emulator/device
+./gradlew testDebugUnitTest          # 30 unit tests, no device needed
+./gradlew connectedDebugAndroidTest  # 17 instrumented tests, requires emulator/device
 ```
 
 ---
@@ -416,8 +442,8 @@ Each instrumented test deletes `evently.db` in `@Before` for full isolation.
 cd "/Users/ramy/Desktop/HQP/Mobile Project"
 ./gradlew assembleDebug                  # builds app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug                   # installs on the connected emulator/device
-./gradlew testDebugUnitTest              # runs the 16 JVM unit tests
-./gradlew connectedDebugAndroidTest      # runs the 7 instrumented tests on device
+./gradlew testDebugUnitTest              # runs the 30 JVM unit tests
+./gradlew connectedDebugAndroidTest      # runs the 17 instrumented tests on device
 ```
 On Windows use `gradlew.bat` instead of `./gradlew`. To install a prebuilt APK manually:
 ```bash
@@ -452,13 +478,13 @@ Or inspect the schema offline with `sqlite3 evently.db < database/schema.sql`.
 
 A 5–7 minute walkthrough covering all mandatory features (also in `README.md` §7):
 
-1. **Login as Client** (`client@evently.app` / `Client123!`) via the demo autofill card → show Home stats, role badge, upcoming events.
-2. **Search / filter / sort** in `Événements`: type `"Jazz"`, clear, select category `Atelier`, toggle `"7 prochains jours"`, sort by `Prix` descending, reset filters.
-3. **Detail + booking cycle:** open an event → tap **Réserver** → confirm Snackbar and reduced spots left → open `Réservations` → cancel the booking → re-book it.
-4. **Profile:** edit phone/name, save (confirmation), change password (error on wrong current password, then success), log out, log back in with the new password.
+1. **Login as Client** (`client@evently.app` / `Client123!`) via the demo autofill rows → show the next ticket and upcoming events on Home.
+2. **Search / filter / sort** in `Explorer`: type `"Jazz"`, clear, select category `Atelier`, open `Trier et filtrer` → `"7 prochains jours"`, sort by `Prix` descending, reset filters.
+3. **Detail + booking cycle:** open an event → tap **Réserver** → confirm Snackbar and reduced spots left → **Voir mon billet** (QR code) → open `Billets` → cancel the booking → re-book it.
+4. **Profile:** edit phone/name, save (confirmation), change password (error on wrong current password, then success), switch to the dark theme, log out, log back in with the new password.
 5. **Register an Organizer** → log in → **Créer un événement** → try an invalid form (short title, past date) to show validation → fill valid data, publish → open detail to see the attendee list → edit → delete.
-6. **Admin** (`admin@evently.app` / `Admin123!`) → `Utilisateurs` tab → change a user's role → try to demote/delete the last admin (protected) → delete a test account.
-7. **Database & security:** show `database/schema.sql` (3 tables, constraints, indexes), `PasswordHasher.kt` (PBKDF2, salt), and mention the 23 passing tests.
+6. **Admin** (`admin@evently.app` / `Admin123!`) → `Comptes` tab → change a user's role → try to demote/delete the last admin (protected) → delete a test account.
+7. **Database & security:** show `database/schema.sql` (3 tables, constraints, indexes), `PasswordHasher.kt` (PBKDF2, salt), and mention the 47 passing tests.
 
 ---
 
@@ -472,18 +498,16 @@ A 5–7 minute walkthrough covering all mandatory features (also in `README.md` 
 
 ### Current limitations (intentional for a local course project)
 - Local SQLite only; no backend, sync, or multi-device accounts.
-- Events have no images (text + icons only); the launcher icon is an adaptive vector drawable.
-- `EventlyTheme` currently uses the light palette by default (dark palette is defined and ready via `darkTheme = true`).
+- Organizers cannot upload photos; events use the poster drawn for their category.
+- The QR code only holds the ticket reference. There is no scanner screen: organizers compare it with the attendee list.
 - `onUpgrade` drops and recreates tables for the v1 baseline; future schema versions should use `ALTER TABLE` migrations to preserve user data.
-- Tests cover domain/data logic; Compose UI/navigation tests are not included yet.
 
 ### Optional extensions (for extra credit)
 - Push/local notifications for upcoming booked events
-- QR code / ticket generation for confirmed bookings
+- Scanner screen for organizers to check tickets in at the entrance
 - Event image picker and image storage
 - CSV export of attendees for organizers
-- Compose UI tests for critical screens and navigation guards
-- Screenshots in the README and a signed release build
+- Signed release build
 
 ---
 

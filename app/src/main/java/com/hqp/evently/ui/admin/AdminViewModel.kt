@@ -26,10 +26,7 @@ class AdminViewModel(
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    init { reload() }
-
     fun reload() {
-        _isLoading.value = true
         viewModelScope.launch(Dispatchers.IO) {
             val result = container.userRepository.getAllUsers()
             withContext(Dispatchers.Main) {

@@ -1,129 +1,136 @@
 package com.hqp.evently.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hqp.evently.data.model.Event
-import com.hqp.evently.ui.theme.Indigo50
-import com.hqp.evently.ui.theme.Ink500
-import com.hqp.evently.ui.theme.Ink700
-import com.hqp.evently.ui.theme.Success
+import com.hqp.evently.data.model.EventStatus
+import com.hqp.evently.ui.theme.categoryStyle
+import com.hqp.evently.ui.theme.onSurfaceColor
 import com.hqp.evently.util.DateFormats
+import com.hqp.evently.util.Labels
+
+/** Ticket-shaped row: category artwork with the date on the stub, details on the main part. */
+@Composable
+fun TicketCard(
+    category: String,
+    seed: Long,
+    dateMillis: Long,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick)
+    ) {
+        DateStub(category, seed, dateMillis)
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(MaterialTheme.colorScheme.surface, TicketShape(TicketPart.END))
+                .padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
+            content = content
+        )
+    }
+}
 
 @Composable
-fun EventCard(event: Event, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Card(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 3.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = event.category.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Indigo50).padding(horizontal = 10.dp, vertical = 5.dp)
-                )
-                EventStatusBadge(event.status)
-            }
-
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = event.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(8.dp))
-
-            MetaRow(Icons.Default.CalendarMonth, DateFormats.toDisplayText(event.eventDateMillis))
-            MetaRow(Icons.Default.LocationOn, event.location)
-            if (event.organizerName.isNotBlank()) {
-                MetaRow(Icons.Default.Person, event.organizerName)
-            }
-
-            Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (event.price == 0.0) "Gratuit" else String.format("%.0f MAD", event.price),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                if (event.isBookedByCurrentUser) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Success, modifier = Modifier.size(16.dp))
-                        Text("Inscrit", style = MaterialTheme.typography.labelMedium, color = Success)
-                    }
-                } else {
-                    Text(
-                        text = if (event.isSoldOut) "Complet" else "${event.spotsLeft} places restantes",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (event.isSoldOut) MaterialTheme.colorScheme.error else Ink500
-                    )
-                }
-            }
-
-            if (event.status == com.hqp.evently.data.model.EventStatus.PUBLISHED) {
-                Spacer(Modifier.height(8.dp))
-                val fill = if (event.capacity > 0) event.confirmedBookings.toFloat() / event.capacity else 0f
-                LinearProgressIndicator(
-                    progress = { fill.coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                    color = if (event.isSoldOut) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    strokeCap = StrokeCap.Round
-                )
-            }
+private fun DateStub(category: String, seed: Long, dateMillis: Long) {
+    Box(Modifier.width(80.dp).fillMaxHeight().clip(TicketShape(TicketPart.START)), Alignment.Center) {
+        EventPoster(category, seed, Modifier.matchParentSize(), quiet = true)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 12.dp)) {
+            Text(DateFormats.toDay(dateMillis), style = MaterialTheme.typography.headlineLarge, color = Color.White)
+            Text(DateFormats.toMonth(dateMillis), style = MaterialTheme.typography.labelLarge, color = Color.White)
+            Text(DateFormats.toTime(dateMillis), style = MaterialTheme.typography.labelMedium, color = Color.White)
         }
     }
 }
 
 @Composable
-private fun MetaRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(15.dp), tint = Ink500)
-        Text(text, style = MaterialTheme.typography.bodySmall, color = Ink700, maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun CategoryLabel(category: String, modifier: Modifier = Modifier) {
+    Text(
+        category,
+        style = MaterialTheme.typography.labelMedium,
+        color = categoryStyle(category).onSurfaceColor(),
+        maxLines = 1,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun EventCard(event: Event, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    TicketCard(event.category, event.id, event.eventDateMillis, onClick, modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CategoryLabel(event.category, Modifier.weight(1f))
+            // "Publié" is the normal case; only exceptions deserve a badge.
+            if (event.status != EventStatus.PUBLISHED || event.isPast()) EventStatusBadge(event)
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(event.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            event.location,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(Modifier.weight(1f).height(10.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(Labels.price(event.price), style = MaterialTheme.typography.titleMedium)
+            Availability(event)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.Availability(event: Event) {
+    val colors = MaterialTheme.colorScheme
+    if (event.isBookedByCurrentUser) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(Icons.Default.CheckCircle, contentDescription = null, Modifier.size(16.dp), tint = colors.primary)
+            Text("Inscrit", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+        }
+    } else {
+        Text(
+            Labels.spotsLeft(event.spotsLeft),
+            style = MaterialTheme.typography.labelMedium,
+            color = if (event.isSoldOut) colors.error else colors.onSurfaceVariant
+        )
     }
 }

@@ -3,10 +3,9 @@ package com.hqp.evently.ui.events
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hqp.evently.AppContainer
+import com.hqp.evently.data.model.DateRange
 import com.hqp.evently.data.model.Event
 import com.hqp.evently.data.model.EventFilter
-import com.hqp.evently.data.model.EventSortBy
-import com.hqp.evently.data.model.EventStatus
 import com.hqp.evently.data.model.User
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,71 +17,52 @@ import kotlinx.coroutines.withContext
 
 class EventListViewModel(
     private val container: AppContainer,
-    private val user: User
+    private val user: User,
+    private val initialCategory: String? = null
 ) : ViewModel() {
 
-    private val _filter = MutableStateFlow(EventFilter())
+    private val _filter = MutableStateFlow(DEFAULT_FILTER.copy(category = initialCategory))
     val filter: StateFlow<EventFilter> = _filter.asStateFlow()
     private val _events = MutableStateFlow<List<Event>>(emptyList())
     val events: StateFlow<List<Event>> = _events.asStateFlow()
-    private val _categories = MutableStateFlow<List<String>>(emptyList())
-    val categories: StateFlow<List<String>> = _categories.asStateFlow()
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    init { reload() }
+    fun setQuery(query: String) = updateFilter(_filter.value.copy(query = query))
 
-    fun setQuery(query: String) {
-        _filter.value = _filter.value.copy(query = query)
+    fun setCategory(category: String?) = updateFilter(_filter.value.copy(category = category))
+
+    fun clearFilters() = updateFilter(DEFAULT_FILTER)
+
+    fun updateFilter(filter: EventFilter) {
+        _filter.value = filter
         reload()
     }
 
-    fun setCategory(category: String?) {
-        _filter.value = _filter.value.copy(category = category)
-        reload()
-    }
-
-    fun setStatus(status: EventStatus?) {
-        _filter.value = _filter.value.copy(status = status)
-        reload()
-    }
-
-    fun setNextSevenDaysOnly(enabled: Boolean) {
-        _filter.value = _filter.value.copy(
-            dateFromMillis = if (enabled) container.eventRepository.startOfNextSevenDays() else null
-        )
-        reload()
-    }
-
-    fun setSortBy(sortBy: EventSortBy) {
-        _filter.value = _filter.value.copy(sortBy = sortBy)
-        reload()
-    }
-
-    fun toggleSortDirection() {
-        _filter.value = _filter.value.copy(ascending = !_filter.value.ascending)
-        reload()
-    }
-
-    fun clearFilters() {
-        _filter.value = EventFilter()
-        reload()
-    }
+    /** How many choices made in the filter sheet differ from the default view. */
+    fun sheetFilterCount(filter: EventFilter): Int = listOf(
+        filter.dateRange != DEFAULT_FILTER.dateRange,
+        filter.status != null,
+        filter.organizerId != null,
+        filter.sortBy != DEFAULT_FILTER.sortBy || filter.ascending != DEFAULT_FILTER.ascending
+    ).count { it }
 
     private var reloadJob: Job? = null
 
     fun reload() {
         reloadJob?.cancel()
-        _isLoading.value = true
         reloadJob = viewModelScope.launch(Dispatchers.IO) {
             val filterSnapshot = _filter.value
             val result = container.eventRepository.getVisibleEvents(filterSnapshot, user)
-            val cats = container.eventRepository.getCategories()
             withContext(Dispatchers.Main) {
                 _events.value = result
-                _categories.value = cats
                 _isLoading.value = false
             }
         }
+    }
+
+    private companion object {
+        /** Past events stay reachable through the period filter but do not clutter the first view. */
+        val DEFAULT_FILTER = EventFilter(dateRange = DateRange.UPCOMING)
     }
 }

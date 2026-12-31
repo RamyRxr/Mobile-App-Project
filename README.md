@@ -6,6 +6,10 @@ Projet de Développement Mobile — Android natif (Kotlin + Jetpack Compose) ave
 
 Evently permet de découvrir, rechercher, filtrer et réserver des événements, ainsi que de créer et gérer ses propres événements selon le rôle de l'utilisateur.
 
+| Accueil | Explorer | Détail | Billet |
+|---------|----------|--------|--------|
+| ![Accueil](docs/screenshots/accueil.png) | ![Explorer](docs/screenshots/explorer.png) | ![Détail d'un événement](docs/screenshots/detail.png) | ![Billet avec code QR](docs/screenshots/billet.png) |
+
 | Rôle | Permissions |
 |------|-------------|
 | **Administrateur** | Accès complet : tous les événements, gestion des utilisateurs et des rôles, suppression de tout contenu |
@@ -23,12 +27,12 @@ Evently permet de découvrir, rechercher, filtrer et réserver des événements,
 | CRUD de l'entité principale (événements) | `EventRepository`, `EventListScreen`, `EventDetailScreen`, `EventFormScreen` |
 | Formulaires et validation | `Validators` (champs obligatoires, formats, mots de passe, dates, capacité, prix) + messages d'erreur et Snackbars |
 | Recherche | Mot-clé sur titre, description, catégorie, lieu et organisateur (requête SQL paramétrée) |
-| Filtrage et tri | Catégorie, statut, « 7 prochains jours » ; tri par date, titre, prix ou catégorie (croissant/décroissant) |
+| Filtrage et tri | Catégorie, période (à venir, 7 prochains jours, ce mois-ci, passés), statut et organisateur ; tri par date, titre, prix ou catégorie (croissant/décroissant) |
 | Interfaces obligatoires | Écran de démarrage, connexion/inscription, accueil, navigation, liste/détails, formulaires ajout/modification, profil |
 | Base de données & séparation des couches | `data/db`, `data/model`, `data/repository`, `util`, `ui` (Compose + ViewModels) |
 | Cohérence & gestion d'erreurs | Contraintes SQL (FK, CHECK, UNIQUE), transactions, `Result<T>` et messages utilisateur |
 
-**Bonus :** réservations avec contrôle de capacité et annulation/réservation ultérieure, liste des participants pour l'organisateur, gestion des rôles par l'administrateur, seed de données de démonstration, thème clair/sombre prêt à l'emploi, icônes `AutoMirrored` pour RTL.
+**Bonus :** réservations avec contrôle de capacité et annulation/réservation ultérieure, billet numérique avec code QR, liste des participants avec la référence de leur billet, gestion des rôles par l'administrateur, données de démonstration, thème clair / sombre / système au choix dans le profil, affiches dessinées par l'application pour chaque catégorie, icônes `AutoMirrored` pour RTL.
 
 ## 3. Architecture
 
@@ -40,15 +44,15 @@ app/src/main/java/com/hqp/evently/
 ├── data/
 │   ├── db/                         # DatabaseContract, EventlyDbHelper (SQLiteOpenHelper + seed)
 │   ├── model/                      # User, Event, Booking, filtres, rôles, statuts
-│   └── repository/                 # UserRepository, EventRepository, BookingRepository, SessionManager
-├── util/                           # PasswordHasher (PBKDF2), Validators, DateFormats
+│   └── repository/                 # UserRepository, EventRepository, BookingRepository, SessionManager, SettingsManager
+├── util/                           # PasswordHasher (PBKDF2), Validators, DateFormats, EventDates, Labels
 └── ui/
-    ├── theme/                      # Palette, typographie, formes Material 3
-    ├── components/                 # Champs, boutons, badges, cartes, états vides
+    ├── theme/                      # Palette, typographie, formes, style de chaque catégorie
+    ├── components/                 # Champs, boutons, badges, cartes-billets, affiches, états vides
     ├── auth/                       # Splash, Login, Register, SessionViewModel, AuthViewModel
     ├── home/                       # HomeScreen, HomeViewModel
-    ├── events/                     # Liste, détail, formulaire + ViewModels
-    ├── bookings/                   # Mes réservations
+    ├── events/                     # Liste, filtres, détail, participants, formulaire + ViewModels
+    ├── bookings/                   # Mes billets, billet avec code QR
     ├── profile/                    # Profil, mot de passe, suppression
     ├── admin/                      # Gestion des utilisateurs
     └── navigation/                 # NavHost, barre inférieure, gardes de rôle
@@ -57,6 +61,7 @@ app/src/main/java/com/hqp/evently/
 - **UI** : composables Jetpack Compose sans logique métier.
 - **Logique métier** : `ViewModel` (StateFlow) + `Validators` + repositories.
 - **Données** : `SQLiteOpenHelper` avec requêtes paramétrées (`?`), transactions et contraintes SQL.
+- Seule bibliothèque hors AndroidX : `com.google.zxing:core`, pour générer le code QR.
 - Aucune dépendance réseau : l'application fonctionne entièrement hors ligne.
 
 ## 4. Base de données SQLite
@@ -87,27 +92,27 @@ L'écran de connexion propose de préremplir ces identifiants en un appui. Les d
 
 ## 5. Compiler et lancer
 
-1. Ouvrir le dossier `Evently` dans **Android Studio** (SDK Android 36, JDK 17).
+1. Ouvrir le dossier du projet dans **Android Studio** (SDK Android 36, JDK 17).
 2. Synchroniser Gradle puis lancer sur un émulateur ou un appareil (minSdk 26).
 3. Ou en ligne de commande :
 
 ```bash
 ./gradlew assembleDebug
-./gradlew testDebugUnitTest          # tests unitaires (validateurs + hachage)
-./gradlew connectedDebugAndroidTest  # tests instrumentés SQLite (émulateur/appareil)
+./gradlew testDebugUnitTest          # 30 tests unitaires
+./gradlew connectedDebugAndroidTest  # 17 tests instrumentés (émulateur/appareil)
 ```
 
 ## 6. Tests
 
-- **Unitaires** (`app/src/test`) : validation des formulaires, parsing des dates, hachage PBKDF2 et vérification des vecteurs de démonstration.
-- **Instrumentés** (`app/src/androidTest`) : seed et authentification, inscription/profil/mot de passe/suppression, CRUD + recherche/filtre/tri des événements, capacité et cycle de réservation, contrôle d'accès par rôle.
+- **Unitaires** (`app/src/test`) : validation des formulaires, périodes de filtrage, conversions de dates, validité et annulation d'un billet, libellés, hachage PBKDF2.
+- **Instrumentés** (`app/src/androidTest`) : seed et authentification, inscription/profil/mot de passe/suppression, CRUD + recherche/filtre/tri des événements, capacité et cycle de réservation, contrôle d'accès par rôle et par billet ; parcours complets dans l'interface Compose (connexion, réservation, billet, formulaire).
 
 ## 7. Déroulé suggéré pour la présentation orale
 
-1. **Connexion** en tant que *Client* → écran d'accueil, statistiques et événements à venir.
-2. **Recherche / filtres / tri** : mot-clé, catégorie, « 7 prochains jours », tri par prix.
-3. **Détail + réservation** : réserver une place, la voir dans *Mes réservations*, l'annuler puis la réserver à nouveau.
-4. **Profil** : modifier les informations, changer le mot de passe, déconnexion.
+1. **Connexion** en tant que *Client* → écran d'accueil, prochain billet et événements à venir.
+2. **Recherche / filtres / tri** : onglet *Explorer*, mot-clé, catégorie, puis *Trier et filtrer* : « 7 prochains jours », tri par prix.
+3. **Détail + réservation** : réserver une place, ouvrir le billet et son code QR, l'annuler depuis *Billets* puis la réserver à nouveau.
+4. **Profil** : modifier les informations, changer le mot de passe, passer en thème sombre, déconnexion.
 5. **Inscription** d'un nouveau compte *Organisateur* → connexion → **créer un événement**, le publier, consulter les participants, le modifier puis le supprimer.
-6. **Administrateur** : onglet *Utilisateurs*, changement de rôle, suppression d'un compte ; démonstration de la protection du dernier administrateur.
+6. **Administrateur** : onglet *Comptes*, changement de rôle, suppression d'un compte ; démonstration de la protection du dernier administrateur.
 7. **Base de données** : présenter `database/schema.sql`, les contraintes et le hachage des mots de passe.

@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hqp.evently.AppContainer
 import com.hqp.evently.data.model.Booking
+import com.hqp.evently.data.model.BookingStatus
 import com.hqp.evently.data.model.Event
+import com.hqp.evently.data.model.EventInput
 import com.hqp.evently.data.model.EventStatus
 import com.hqp.evently.data.model.Role
 import com.hqp.evently.data.model.User
@@ -27,23 +29,27 @@ class EventDetailViewModel(
     val event: StateFlow<Event?> = _event.asStateFlow()
     private val _attendees = MutableStateFlow<List<Booking>>(emptyList())
     val attendees: StateFlow<List<Booking>> = _attendees.asStateFlow()
+    private val _myBooking = MutableStateFlow<Booking?>(null)
+    val myBooking: StateFlow<Booking?> = _myBooking.asStateFlow()
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     val canManage: Boolean get() = user.role == Role.ADMIN || _event.value?.organizerId == user.id
 
-    init { reload() }
-
     fun reload() {
-        _isLoading.value = true
         viewModelScope.launch(Dispatchers.IO) {
             val loaded = container.eventRepository.getById(eventId, user)
             val bookings = if (loaded != null && (user.role == Role.ADMIN || loaded.organizerId == user.id)) {
                 container.bookingRepository.getBookingsForEvent(eventId, user).getOrElse { emptyList() }
+                    .filter { it.status == BookingStatus.CONFIRMED }
             } else emptyList()
+            val mine = if (loaded?.isBookedByCurrentUser == true) {
+                container.bookingRepository.getBookingForEventAndUser(eventId, user.id)
+            } else null
             withContext(Dispatchers.Main) {
                 _event.value = loaded
                 _attendees.value = bookings
+                _myBooking.value = mine
                 _isLoading.value = false
             }
         }
@@ -86,7 +92,7 @@ class EventDetailViewModel(
     private fun changeStatus(status: EventStatus, confirmation: String) {
         val current = _event.value ?: return
         if (user.role != Role.ADMIN && current.organizerId != user.id) return
-        val input = com.hqp.evently.data.model.EventInput(
+        val input = EventInput(
             title = current.title,
             description = current.description,
             category = current.category,

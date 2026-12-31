@@ -2,30 +2,32 @@ package com.hqp.evently.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Indigo50 = Color(0xFFEEF2FF)
-val Indigo100 = Color(0xFFE0E7FF)
-val Indigo500 = Color(0xFF6366F1)
-val Indigo600 = Color(0xFF4F46E5)
-val Indigo700 = Color(0xFF4338CA)
-val Indigo900 = Color(0xFF312E81)
+// Brand: deep zellige green for actions, saffron for highlights.
+val Green900 = Color(0xFF05362B)
+val Green700 = Color(0xFF0A5C49)
+val Green100 = Color(0xFFCFE9DF)
+val Green300 = Color(0xFF7FD6B8)
+val Saffron = Color(0xFFF5B82E)
+val SaffronSoft = Color(0xFFFFE9B3)
+val SaffronInk = Color(0xFF3A2800)
 
-val Ink900 = Color(0xFF171823)
-val Ink700 = Color(0xFF3F4256)
-val Ink500 = Color(0xFF73778F)
+// Light neutrals, tinted toward the brand green.
+val PaperLight = Color(0xFFF2F5F3)
+val SurfaceLight = Color(0xFFFFFFFF)
+val SurfaceRaisedLight = Color(0xFFE7ECE9)
+val InkLight = Color(0xFF14201C)
+val InkMutedLight = Color(0xFF4A5753)
+val OutlineLight = Color(0xFF74827D)
+val OutlineSoftLight = Color(0xFFD3DBD7)
 
-val SurfaceLight = Color(0xFFFAFAFF)
-val SurfaceVariantLight = Color(0xFFF3F4FA)
-val OutlineLight = Color(0xFFE3E5EF)
+// Dark neutrals.
+val PaperDark = Color(0xFF0E1412)
+val SurfaceDark = Color(0xFF18211E)
+val SurfaceRaisedDark = Color(0xFF232E2A)
+val InkDark = Color(0xFFE8EFEC)
+val InkMutedDark = Color(0xFFAAB8B2)
+val OutlineDark = Color(0xFF80908A)
+val OutlineSoftDark = Color(0xFF33403B)
 
-val SurfaceDark = Color(0xFF12131D)
-val SurfaceVariantDark = Color(0xFF1E2030)
-val OutlineDark = Color(0xFF33364A)
-
-val Success = Color(0xFF15803D)
-val SuccessContainer = Color(0xFFDCFCE7)
-val Warning = Color(0xFFB45309)
-val WarningContainer = Color(0xFFFEF3C7)
-val Danger = Color(0xFFB91C1C)
-val DangerContainer = Color(0xFFFEE2E2)
-val Info = Color(0xFF1D4ED8)
-val InfoContainer = Color(0xFFDBEAFE)
+val DangerLight = Color(0xFFB3261E)
+val DangerDark = Color(0xFFFFB4AB)

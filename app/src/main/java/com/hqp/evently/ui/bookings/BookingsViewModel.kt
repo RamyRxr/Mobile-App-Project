@@ -27,15 +27,12 @@ class BookingsViewModel(
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    init { reload() }
-
     fun setStatusFilter(status: BookingStatus?) {
         _statusFilter.value = status
         reload()
     }
 
     fun reload() {
-        _isLoading.value = true
         viewModelScope.launch(Dispatchers.IO) {
             val result = container.bookingRepository.getBookingsForUser(user.id, _statusFilter.value)
             withContext(Dispatchers.Main) {

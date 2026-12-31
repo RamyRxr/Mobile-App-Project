@@ -6,8 +6,8 @@ import com.hqp.evently.AppContainer
 import com.hqp.evently.data.db.DatabaseContract
 import com.hqp.evently.data.model.EventInput
 import com.hqp.evently.data.model.EventStatus
-import com.hqp.evently.data.model.Role
 import com.hqp.evently.data.model.User
+import com.hqp.evently.data.model.canOrganize
 import com.hqp.evently.ui.MessageBus
 import com.hqp.evently.util.DateFormats
 import com.hqp.evently.util.Validators
@@ -36,8 +36,11 @@ class EventFormViewModel(
     val category: StateFlow<String> = _category.asStateFlow()
     private val _location = MutableStateFlow("")
     val location: StateFlow<String> = _location.asStateFlow()
-    private val _dateText = MutableStateFlow(defaultDateText())
-    val dateText: StateFlow<String> = _dateText.asStateFlow()
+    private val _dateMillis = MutableStateFlow(defaultDateMillis())
+    val dateMillis: StateFlow<Long> = _dateMillis.asStateFlow()
+
+    /** Date stored in the database, so a past event can be corrected without moving it. */
+    private var savedDateMillis: Long? = null
     private val _capacity = MutableStateFlow("50")
     val capacity: StateFlow<String> = _capacity.asStateFlow()
     private val _price = MutableStateFlow("0")
@@ -48,11 +51,11 @@ class EventFormViewModel(
     val errors: StateFlow<Map<String, String>> = _errors.asStateFlow()
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
-    private val _isLoaded = MutableStateFlow(eventId == null)
-    val isLoaded: StateFlow<Boolean> = _isLoaded.asStateFlow()
+    private val _loadState = MutableStateFlow(if (eventId == null) LoadState.READY else LoadState.LOADING)
+    val loadState: StateFlow<LoadState> = _loadState.asStateFlow()
 
     val isEditing: Boolean get() = eventId != null
-    val canPublish: Boolean get() = user.role == Role.ADMIN || user.role == Role.ORGANIZER
+    val posterSeed: Long get() = eventId ?: 0L
 
     init {
         if (eventId != null) load(eventId)
@@ -62,16 +65,19 @@ class EventFormViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val event = container.eventRepository.getById(id, user)
             withContext(Dispatchers.Main) {
-                if (event != null) {
+                if (event == null) {
+                    _loadState.value = LoadState.NOT_FOUND
+                } else {
                     _title.value = event.title
                     _description.value = event.description
                     _category.value = event.category
                     _location.value = event.location
-                    _dateText.value = DateFormats.toInputText(event.eventDateMillis)
+                    _dateMillis.value = event.eventDateMillis
+                    savedDateMillis = event.eventDateMillis
                     _capacity.value = event.capacity.toString()
-                    _price.value = event.price.toString()
+                    _price.value = event.price.toString().removeSuffix(".0")
                     _status.value = event.status
-                    _isLoaded.value = true
+                    _loadState.value = LoadState.READY
                 }
             }
         }
@@ -85,7 +91,7 @@ class EventFormViewModel(
     fun setPrice(v: String) { _price.value = v; clearError(Validators.FIELD_PRICE) }
     fun setStatus(v: EventStatus) { _status.value = v }
     fun setDateMillis(millis: Long) {
-        _dateText.value = DateFormats.toInputText(millis)
+        _dateMillis.value = millis
         clearError(Validators.FIELD_DATE)
     }
 
@@ -94,7 +100,7 @@ class EventFormViewModel(
     }
 
     fun save(onSaved: () -> Unit) {
-        if (!canPublish) {
+        if (!user.role.canOrganize) {
             messageBus.send("Action réservée aux organisateurs")
             return
         }
@@ -103,11 +109,15 @@ class EventFormViewModel(
             description = _description.value,
             category = _category.value,
             location = _location.value,
-            dateText = _dateText.value,
+            dateText = DateFormats.toInputText(_dateMillis.value),
             capacityText = _capacity.value,
-            priceText = _price.value
+            priceText = _price.value,
+            nowMillis = if (_dateMillis.value == savedDateMillis) 0L else System.currentTimeMillis()
         )
-        if (!validation.isValid) {
+        val date = validation.dateMillis
+        val places = validation.capacity
+        val amount = validation.price
+        if (!validation.isValid || date == null || places == null || amount == null) {
             _errors.value = validation.errors
             messageBus.send("Veuillez corriger les champs invalides")
             return
@@ -117,9 +127,9 @@ class EventFormViewModel(
             description = _description.value,
             category = _category.value,
             location = _location.value,
-            eventDateMillis = validation.dateMillis!!,
-            capacity = validation.capacity!!,
-            price = validation.price!!,
+            eventDateMillis = date,
+            capacity = places,
+            price = amount,
             status = _status.value
         )
         _isLoading.value = true
@@ -142,11 +152,13 @@ class EventFormViewModel(
         }
     }
 
-    private fun defaultDateText(): String = Calendar.getInstance().apply {
+    private fun defaultDateMillis(): Long = Calendar.getInstance().apply {
         add(Calendar.DAY_OF_YEAR, 7)
         set(Calendar.HOUR_OF_DAY, 18)
         set(Calendar.MINUTE, 0)
         set(Calendar.SECOND, 0)
         set(Calendar.MILLISECOND, 0)
-    }.let { DateFormats.toInputText(it.timeInMillis) }
+    }.timeInMillis
+
+    enum class LoadState { LOADING, READY, NOT_FOUND }
 }

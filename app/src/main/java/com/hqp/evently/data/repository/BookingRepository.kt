@@ -152,6 +152,14 @@ class BookingRepository(private val dbHelper: EventlyDbHelper) {
         }
     }
 
+    /** Loads a booking for its owner only, so a ticket cannot be opened from another account. */
+    fun getOwnBooking(bookingId: Long, userId: Long): Booking? {
+        val sql = "$SELECT_COLUMNS WHERE b.${BookingTable.ID} = ? AND b.${BookingTable.USER_ID} = ?"
+        return dbHelper.readableDatabase.rawQuery(sql, arrayOf(bookingId.toString(), userId.toString())).use {
+            if (it.moveToFirst()) it.toBooking() else null
+        }
+    }
+
     private data class BookingEventInfo(val status: EventStatus, val dateMillis: Long, val capacity: Int)
 
     private fun android.database.Cursor.toBooking(): Booking {
@@ -167,6 +175,7 @@ class BookingRepository(private val dbHelper: EventlyDbHelper) {
             eventLocation = getString(col(EventTable.LOCATION)),
             eventDateMillis = getLong(col(EventTable.EVENT_DATE)),
             eventStatus = EventStatus.from(getString(col(EventTable.STATUS))),
+            eventPrice = getDouble(col(EventTable.PRICE)),
             userName = getString(col("user_name"))
         )
     }
@@ -176,7 +185,7 @@ class BookingRepository(private val dbHelper: EventlyDbHelper) {
             SELECT b.${BookingTable.ID}, b.${BookingTable.EVENT_ID}, b.${BookingTable.USER_ID},
                    b.${BookingTable.STATUS} AS booking_status, b.${BookingTable.BOOKED_AT},
                    e.${EventTable.TITLE}, e.${EventTable.CATEGORY}, e.${EventTable.LOCATION},
-                   e.${EventTable.EVENT_DATE}, e.${EventTable.STATUS},
+                   e.${EventTable.EVENT_DATE}, e.${EventTable.STATUS}, e.${EventTable.PRICE},
                    ${UserTable.FULL_NAME} AS user_name
             FROM ${BookingTable.NAME} b
             JOIN ${EventTable.NAME} e ON e.${EventTable.ID} = b.${BookingTable.EVENT_ID}

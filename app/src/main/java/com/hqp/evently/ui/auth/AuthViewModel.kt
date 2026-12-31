@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hqp.evently.AppContainer
 import com.hqp.evently.data.model.Role
+import com.hqp.evently.data.repository.EmailAlreadyUsedException
 import com.hqp.evently.ui.MessageBus
 import com.hqp.evently.util.Validators
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +67,9 @@ class AuthViewModel(
         _registerErrors.value = _registerErrors.value - key
     }
 
-    fun login(onSuccess: () -> Unit) {
+    /** The navigation guard opens the home screen once the session has a user. */
+    fun login() {
+        if (_isLoading.value) return
         val errors = Validators.validateLogin(_loginEmail.value, _loginPassword.value)
         if (errors.isNotEmpty()) {
             _loginErrors.value = errors
@@ -81,15 +84,17 @@ class AuthViewModel(
                     onSuccess = { user ->
                         session.refresh()
                         messageBus.send("Bienvenue, ${user.fullName} !")
-                        onSuccess()
                     },
-                    onFailure = { messageBus.send(it.message ?: "Connexion impossible") }
+                    onFailure = {
+                        _loginErrors.value = mapOf(Validators.FIELD_PASSWORD to (it.message ?: "Connexion impossible"))
+                    }
                 )
             }
         }
     }
 
     fun register(onSuccess: () -> Unit) {
+        if (_isLoading.value) return
         val errors = Validators.validateRegistration(
             _fullName.value, _email.value, _phone.value, _password.value, _confirmPassword.value
         )
@@ -109,7 +114,14 @@ class AuthViewModel(
                         messageBus.send("Compte créé. Connectez-vous pour continuer.")
                         onSuccess()
                     },
-                    onFailure = { messageBus.send(it.message ?: "Inscription impossible") }
+                    onFailure = { error ->
+                        val message = error.message ?: "Inscription impossible"
+                        if (error is EmailAlreadyUsedException) {
+                            _registerErrors.value = mapOf(Validators.FIELD_EMAIL to message)
+                        } else {
+                            messageBus.send(message)
+                        }
+                    }
                 )
             }
         }

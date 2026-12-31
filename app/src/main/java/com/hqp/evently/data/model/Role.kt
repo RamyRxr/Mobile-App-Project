@@ -10,6 +10,9 @@ enum class Role(val label: String) {
     }
 }
 
+/** Organizers manage their own events; administrators manage all of them. */
+val Role.canOrganize: Boolean get() = this == Role.ADMIN || this == Role.ORGANIZER
+
 enum class EventStatus(val label: String) {
     DRAFT("Brouillon"),
     PUBLISHED("Publié"),
