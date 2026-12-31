@@ -1,10 +1,10 @@
-# Evently — Application Mobile de Gestion & Réservation d'Événements
+# EventPass — Application Mobile de Gestion & Réservation d'Événements
 
 Projet de Développement Mobile — Android natif (Kotlin + Jetpack Compose) avec base de données **SQLite** locale (`SQLiteOpenHelper`, SQL explicite).
 
 ## 1. Présentation
 
-Evently permet de découvrir, rechercher, filtrer et réserver des événements, ainsi que de créer et gérer ses propres événements selon le rôle de l'utilisateur.
+EventPass permet de découvrir, rechercher, filtrer et réserver des événements, ainsi que de créer et gérer ses propres événements selon le rôle de l'utilisateur.
 
 | Accueil | Explorer | Détail | Billet |
 |---------|----------|--------|--------|
@@ -35,6 +35,8 @@ Evently permet de découvrir, rechercher, filtrer et réserver des événements,
 **Bonus :** réservations avec contrôle de capacité et annulation/réservation ultérieure, billet numérique avec code QR, liste des participants avec la référence de leur billet, gestion des rôles par l'administrateur, données de démonstration, thème clair / sombre / système au choix dans le profil, affiches dessinées par l'application pour chaque catégorie, icônes `AutoMirrored` pour RTL.
 
 ## 3. Architecture
+
+> Le code garde le nom interne d'origine, `evently` (package, classes, fichier de base de données). Seul le nom affiché est EventPass.
 
 ```
 app/src/main/java/com/hqp/evently/
@@ -84,9 +86,9 @@ Les mots de passe sont hachés avec **PBKDF2WithHmacSHA256** (210 000 itération
 
 | Rôle | Nom | E-mail | Mot de passe |
 |------|-----|--------|--------------|
-| Administrateur | Rey | `admin@evently.app` | `Admin123!` |
-| Organisateur | Ramy | `organizer@evently.app` | `Organizer123!` |
-| Client | Abdou | `client@evently.app` | `Client123!` |
+| Administrateur | Rey | `admin@eventpass.app` | `Admin123!` |
+| Organisateur | Ramy | `organizer@eventpass.app` | `Organizer123!` |
+| Client | Abdou | `client@eventpass.app` | `Client123!` |
 
 L'écran de connexion propose de préremplir ces identifiants en un appui. Au premier lancement, l'application se remplit de données de démonstration : 31 comptes, 24 événements dans les 6 catégories (à venir, passés, brouillons, annulés, dont un complet) et 344 réservations. Les dates sont calculées à partir du jour d'installation, et toutes les personnes sont fictives.
 

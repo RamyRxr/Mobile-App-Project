@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Evently"
+rootProject.name = "EventPass"
 include(":app")

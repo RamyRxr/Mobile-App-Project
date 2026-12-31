@@ -43,17 +43,17 @@ object DatabaseContract {
 
     /** Demo accounts use PBKDF2WithHmacSHA256 (210 000 iterations, 256-bit key). */
     object DemoAccounts {
-        const val ADMIN_EMAIL = "admin@evently.app"
+        const val ADMIN_EMAIL = "admin@eventpass.app"
         const val ADMIN_PASSWORD = "Admin123!"
         const val ADMIN_HASH = "9a8v9X1Fc21izYj3IbTQS2wBfeYOKg5iMHtk1fOrzas="
         const val ADMIN_SALT = "c2FsdC1hZG1pbi1ldmVudGx5"
 
-        const val ORGANIZER_EMAIL = "organizer@evently.app"
+        const val ORGANIZER_EMAIL = "organizer@eventpass.app"
         const val ORGANIZER_PASSWORD = "Organizer123!"
         const val ORGANIZER_HASH = "Z22qGS1OQuCLzDaakjgowJ593Mic4h4ZhH8BptYtCE4="
         const val ORGANIZER_SALT = "c2FsdC1vcmdhbml6ZXItZXZlbnRseQ=="
 
-        const val CLIENT_EMAIL = "client@evently.app"
+        const val CLIENT_EMAIL = "client@eventpass.app"
         const val CLIENT_PASSWORD = "Client123!"
         const val CLIENT_HASH = "KtphA6ljYyJpsz1OpClbgI7e5AAkeWtGrKOnRSpUgmI="
         const val CLIENT_SALT = "c2FsdC1jbGllbnQtZXZlbnRseQ=="

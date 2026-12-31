@@ -1,4 +1,4 @@
--- Evently — Event Booking & Management (Android / SQLite)
+-- EventPass — Event Booking & Management (Android / SQLite)
 -- Database creation script (version 1)
 -- Can be executed with: sqlite3 evently.db < database/schema.sql
 
@@ -54,18 +54,18 @@ CREATE INDEX idx_bookings_event_status ON bookings(event_id, status);
 CREATE INDEX idx_bookings_user ON bookings(user_id);
 
 -- Demo accounts (PBKDF2WithHmacSHA256, 210 000 iterations, 256-bit key, one salt per account)
--- admin@evently.app      / Admin123!
--- organizer@evently.app  / Organizer123!
--- client@evently.app     / Client123!
+-- admin@eventpass.app      / Admin123!
+-- organizer@eventpass.app  / Organizer123!
+-- client@eventpass.app     / Client123!
 -- The other organizers use Organizer123! and the other clients Client123!. All people are fictional.
 -- Dates are relative to the day the script is run.
 
 INSERT INTO users (id, full_name, email, phone, password_hash, password_salt, role, created_at) VALUES
-(1, 'Rey', 'admin@evently.app', '+33 6 39 98 00 01',
+(1, 'Rey', 'admin@eventpass.app', '+33 6 39 98 00 01',
  '9a8v9X1Fc21izYj3IbTQS2wBfeYOKg5iMHtk1fOrzas=', 'c2FsdC1hZG1pbi1ldmVudGx5', 'ADMIN', strftime('%s','now','-210 days') * 1000),
-(2, 'Ramy', 'organizer@evently.app', '+33 6 39 98 00 02',
+(2, 'Ramy', 'organizer@eventpass.app', '+33 6 39 98 00 02',
  'Z22qGS1OQuCLzDaakjgowJ593Mic4h4ZhH8BptYtCE4=', 'c2FsdC1vcmdhbml6ZXItZXZlbnRseQ==', 'ORGANIZER', strftime('%s','now','-190 days') * 1000),
-(3, 'Abdou', 'client@evently.app', '+33 6 39 98 00 03',
+(3, 'Abdou', 'client@eventpass.app', '+33 6 39 98 00 03',
  'KtphA6ljYyJpsz1OpClbgI7e5AAkeWtGrKOnRSpUgmI=', 'c2FsdC1jbGllbnQtZXZlbnRseQ==', 'CLIENT', strftime('%s','now','-120 days') * 1000),
 (4, 'Sofia Marchetti', 'sofia.marchetti@example.com', '+33 6 39 98 00 04',
  'NmMeUnQ9VongAoXDz8stxzFQ2ckFcfsixfGN27mZJdY=', 'c2FsdC1zb2ZpYS5tYXJjaGV0dGktZXZlbnRseQ==', 'ORGANIZER', strftime('%s','now','-180 days') * 1000),

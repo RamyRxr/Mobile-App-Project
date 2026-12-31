@@ -1,4 +1,4 @@
-# Evently — Complete Project Guide
+# EventPass — Complete Project Guide
 
 > Detailed documentation of the mobile development project: what it does, how it is built, how every feature works, and how anyone can build, run, test, and demo it.
 >
@@ -26,11 +26,11 @@
 
 ## 1. Project at a Glance
 
-**Evently** is a native Android application for **discovering, managing, and booking events** (conferences, workshops, concerts, sports, exhibitions, gastronomy). It was built for the *Projet de Développement Mobile* course, whose brief allows a free theme but mandates a specific set of features (accounts, roles, authentication, CRUD, forms/validation, search, filtering/sorting, UI, database, layered architecture).
+**EventPass** is a native Android application for **discovering, managing, and booking events** (conferences, workshops, concerts, sports, exhibitions, gastronomy). It was built for the *Projet de Développement Mobile* course, whose brief allows a free theme but mandates a specific set of features (accounts, roles, authentication, CRUD, forms/validation, search, filtering/sorting, UI, database, layered architecture).
 
 | Item | Value |
 |---|---|
-| Application name | Evently (`com.hqp.evently`) |
+| Application name | EventPass (package `com.hqp.evently`) |
 | Platform | Android native |
 | UI | Jetpack Compose + Material 3 (French interface, RTL-ready) |
 | Language | Kotlin 2.0.21 |
@@ -50,7 +50,7 @@
 
 ## 2. Course Requirements & How They Are Met
 
-| PDF section | Mandatory requirement | Evently implementation |
+| PDF section | Mandatory requirement | EventPass implementation |
 |---|---|---|
 | 2.1 | Register, login/logout, view & edit profile, change password, delete account, multiple roles | `RegisterScreen`, `LoginScreen`, `ProfileScreen`, `AuthViewModel`, `ProfileViewModel`, `UserRepository`; roles `ADMIN`, `ORGANIZER`, `CLIENT`; admin role editing in `UsersScreen` |
 | 2.2 | Authentication, session, role-based access control, restrict features to logged-in users, protect personal data | `SessionManager` (SharedPreferences: user ID + role only), `SessionViewModel`, route guards in `AppNavigation.kt`, visibility & ownership checks in repositories, PBKDF2 hashes |
@@ -124,6 +124,8 @@ Navigation is declarative with Navigation Compose (`AppNavigation.kt`). `Routes`
 ---
 
 ## 5. Architecture & Code Organization
+
+> The code keeps its original internal name, `evently`, in the package, class names and database file. Only the displayed name is EventPass (`app_name` in `strings.xml`).
 
 ```
 Mobile Project/
@@ -324,9 +326,9 @@ Note: in both `schema.sql` and the app, dates are relative to the day the databa
 
 | Role | Name | E-mail | Password |
 |---|---|---|---|
-| `ADMIN` | Rey | `admin@evently.app` | `Admin123!` |
-| `ORGANIZER` | Ramy | `organizer@evently.app` | `Organizer123!` |
-| `CLIENT` | Abdou | `client@evently.app` | `Client123!` |
+| `ADMIN` | Rey | `admin@eventpass.app` | `Admin123!` |
+| `ORGANIZER` | Ramy | `organizer@eventpass.app` | `Organizer123!` |
+| `CLIENT` | Abdou | `client@eventpass.app` | `Client123!` |
 
 The login screen's **"Comptes de démonstration"** card pre-fills email and password in one tap.
 
@@ -361,7 +363,7 @@ The seed also creates 4 more organizers (password `Organizer123!`) and 24 more c
 | 23 | Créer son Premier Podcast | Atelier | +33 | 0 / 12 | 39 | DRAFT | Ramy |
 | 24 | Course de Nuit 5 km | Sport | +11 | 10 / 150 | 12 | CANCELLED | Lucas Moreau |
 
-**Seeded bookings (344):** `client@evently.app` has one of each kind to show: upcoming (#1, #2, #14), past (#20), an event called off by its organizer (#24) and a booking cancelled by the client (#12) that can be booked again. Event #8 is full, so it shows the "complet" case.
+**Seeded bookings (344):** `client@eventpass.app` has one of each kind to show: upcoming (#1, #2, #14), past (#20), an event called off by its organizer (#24) and a booking cancelled by the client (#12) that can be booked again. Event #8 is full, so it shows the "complet" case.
 
 Fixed categories used by the event form (`DatabaseContract.CATEGORIES`): `Conférence`, `Atelier`, `Concert`, `Sport`, `Exposition`, `Gastronomie`.
 
@@ -474,7 +476,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ### Resetting to the initial demo state
-Uninstall the app or use `Settings → Apps → Evently → Storage → Clear data`, then relaunch. `EventlyDbHelper.onCreate()` recreates `evently.db` and re-seeds the 31 accounts, 24 events, and 344 bookings.
+Uninstall the app or use `Settings → Apps → EventPass → Storage → Clear data`, then relaunch. `EventlyDbHelper.onCreate()` recreates `evently.db` and re-seeds the 31 accounts, 24 events, and 344 bookings.
 
 ### Inspecting the database
 With the app running on an emulator:
@@ -501,12 +503,12 @@ Or inspect the schema offline with `sqlite3 evently.db < database/schema.sql`.
 
 A 5–7 minute walkthrough covering all mandatory features (also in `README.md` §7):
 
-1. **Login as Client** (`client@evently.app` / `Client123!`) via the demo autofill rows → show the next ticket and upcoming events on Home.
+1. **Login as Client** (`client@eventpass.app` / `Client123!`) via the demo autofill rows → show the next ticket and upcoming events on Home.
 2. **Search / filter / sort** in `Explorer`: type `"Jazz"`, clear, select category `Atelier`, open `Trier et filtrer` → `"7 prochains jours"`, sort by `Prix` descending, reset filters.
 3. **Detail + booking cycle:** open an event → tap **Réserver** → confirm Snackbar and reduced spots left → **Voir mon billet** (QR code) → open `Billets` → cancel the booking → re-book it.
 4. **Profile:** edit phone/name, save (confirmation), change password (error on wrong current password, then success), switch to the dark theme, log out, log back in with the new password.
 5. **Register an Organizer** → log in → **Créer un événement** → try an invalid form (short title, past date) to show validation → fill valid data, publish → open detail to see the attendee list → edit → delete.
-6. **Admin** (`admin@evently.app` / `Admin123!`) → `Comptes` tab → change a user's role → try to demote/delete the last admin (protected) → delete a test account.
+6. **Admin** (`admin@eventpass.app` / `Admin123!`) → `Comptes` tab → change a user's role → try to demote/delete the last admin (protected) → delete a test account.
 7. **Database & security:** show `database/schema.sql` (3 tables, constraints, indexes), `PasswordHasher.kt` (PBKDF2, salt), and mention the 49 passing tests.
 
 ---
@@ -550,4 +552,4 @@ git status
 git log --oneline -1
 ```
 
-**Demo logins:** `admin@evently.app` / `Admin123!` · `organizer@evently.app` / `Organizer123!` · `client@evently.app` / `Client123!`
+**Demo logins:** `admin@eventpass.app` / `Admin123!` · `organizer@eventpass.app` / `Organizer123!` · `client@eventpass.app` / `Client123!`

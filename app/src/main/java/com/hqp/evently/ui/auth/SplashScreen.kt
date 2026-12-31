@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.hqp.evently.R
 import com.hqp.evently.ui.components.StatusBarIcons
@@ -39,7 +40,7 @@ fun SplashScreen(isAuthenticated: Boolean, onNavigate: (String) -> Unit) {
     ) {
         Image(painterResource(R.drawable.ic_logo), contentDescription = null, Modifier.size(88.dp))
         Spacer(Modifier.height(16.dp))
-        Text("Evently", style = MaterialTheme.typography.displayMedium, color = Color.White)
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayMedium, color = Color.White)
         Text("Découvrez, réservez, organisez", style = MaterialTheme.typography.bodyLarge, color = Color.White)
     }
 }

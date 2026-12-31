@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -107,7 +108,7 @@ private fun BrandHeader() {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Image(painterResource(R.drawable.ic_logo), contentDescription = null, Modifier.size(48.dp))
-            Text("Evently", style = MaterialTheme.typography.displayMedium, color = Color.White)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayMedium, color = Color.White)
         }
     }
 }
