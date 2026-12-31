@@ -56,7 +56,8 @@ class EventlyDbHelper(context: Context) : SQLiteOpenHelper(
             put(UserTable.ID, user.id)
             put(UserTable.FULL_NAME, user.name)
             put(UserTable.EMAIL, user.email)
-            put(UserTable.PHONE, String.format(Locale.ROOT, "+212 600 00 00 %02d", user.id))
+            // 06 39 98 is reserved for fiction in France, so no number belongs to anyone.
+            put(UserTable.PHONE, String.format(Locale.ROOT, "+33 6 39 98 00 %02d", user.id))
             put(UserTable.PASSWORD_HASH, user.hash)
             put(UserTable.PASSWORD_SALT, user.salt)
             put(UserTable.ROLE, user.role)

@@ -150,122 +150,122 @@ internal object DemoData {
         DemoEvent(
             1, "Sommet Innovation & IA",
             "Conférence sur l'intelligence artificielle appliquée aux entreprises, avec des intervenants internationaux.",
-            "Conférence", "Rabat — Palais des Congrès", 3, 9, 0, 120, 0.0, "PUBLISHED", 2
+            "Conférence", "Paris — Palais des Congrès", 3, 9, 0, 120, 0.0, "PUBLISHED", 2
         ),
         DemoEvent(
             2, "Atelier Design d'Interfaces",
             "Session pratique sur les principes de design mobile, la typographie et les micro-interactions.",
-            "Atelier", "Casablanca — Tech Hub", 7, 14, 0, 30, 150.0, "PUBLISHED", 2
+            "Atelier", "Lyon — La Fabrique Numérique", 7, 14, 0, 30, 45.0, "PUBLISHED", 2
         ),
         DemoEvent(
             3, "Nuit Jazz au Théâtre",
-            "Concert acoustique avec le quartet Atlas et des invités surprises.",
-            "Concert", "Marrakech — Théâtre Municipal", 12, 20, 0, 200, 220.0, "PUBLISHED", 2
+            "Concert acoustique avec le quartet Riviera et des invités surprises.",
+            "Concert", "Nice — Théâtre de Verdure", 12, 20, 0, 200, 28.0, "PUBLISHED", 2
         ),
         DemoEvent(
             4, "Marathon Urbain 10 km",
             "Course ouverte à tous les niveaux avec parcours dans le centre-ville et retrait de dossard.",
-            "Sport", "Tanger — Corniche", 18, 8, 30, 300, 50.0, "PUBLISHED", 1
+            "Sport", "Bordeaux — Quais de la Garonne", 18, 8, 30, 300, 15.0, "PUBLISHED", 1
         ),
         DemoEvent(
             5, "Exposition Art Contemporain",
-            "Découverte d'œuvres d'artistes marocains et internationaux, avec visites guidées.",
-            "Exposition", "Fès — Galerie Al Andalus", 25, 11, 0, 80, 40.0, "DRAFT", 2
+            "Découverte d'œuvres d'artistes français et internationaux, avec visites guidées.",
+            "Exposition", "Lille — Galerie du Vieux-Lille", 25, 11, 0, 80, 8.0, "DRAFT", 2
         ),
         DemoEvent(
             6, "Dégustation Cuisine Méditerranéenne",
             "Soirée gastronomique animée par trois chefs et accords mets-vins.",
-            "Gastronomie", "Agadir — Marina", 35, 19, 0, 60, 320.0, "CANCELLED", 1
+            "Gastronomie", "Marseille — Vieux-Port", 35, 19, 0, 60, 65.0, "CANCELLED", 1
         ),
         DemoEvent(
             7, "Yoga au Lever du Soleil",
             "Séance douce d'une heure face à la mer, accessible aux débutants. Tapis fournis sur place.",
-            "Sport", "Agadir — Grande Plage", 1, 7, 0, 25, 0.0, "PUBLISHED", 4
+            "Sport", "Nice — Plage du Centenaire", 1, 7, 0, 25, 0.0, "PUBLISHED", 4
         ),
         DemoEvent(
             8, "Masterclass Pâtisserie Française",
             "Apprenez à réussir éclairs, tartes et macarons avec un chef pâtissier. Chacun repart avec sa boîte.",
-            "Gastronomie", "Casablanca — Atelier Sucré", 4, 15, 0, 12, 280.0, "PUBLISHED", 2
+            "Gastronomie", "Paris — Atelier Sucré", 4, 15, 0, 12, 75.0, "PUBLISHED", 2
         ),
         DemoEvent(
             9, "Scène Ouverte Rock & Folk",
             "Cinq groupes amateurs se partagent la scène. Inscription des musiciens sur place dès 19 h.",
-            "Concert", "Rabat — Café des Arts", 5, 20, 30, 90, 60.0, "PUBLISHED", 5
+            "Concert", "Rennes — Café des Arts", 5, 20, 30, 90, 10.0, "PUBLISHED", 5
         ),
         DemoEvent(
             10, "Cybersécurité pour Tous",
             "Mots de passe, hameçonnage, vie privée : les bons réflexes expliqués simplement, avec démonstrations.",
-            "Conférence", "Tanger — Médiathèque", 9, 18, 0, 70, 0.0, "PUBLISHED", 6
+            "Conférence", "Nantes — Médiathèque Jacques Demy", 9, 18, 0, 70, 0.0, "PUBLISHED", 6
         ),
         DemoEvent(
             11, "Atelier Photo de Rue",
-            "Balade photographique de trois heures dans la médina, suivie d'une sélection commentée des images.",
-            "Atelier", "Marrakech — Place des Épices", 10, 9, 30, 15, 120.0, "PUBLISHED", 2
+            "Balade photographique de trois heures dans les vieux quartiers, suivie d'une sélection commentée des images.",
+            "Atelier", "Lyon — Place des Terreaux", 10, 9, 30, 15, 35.0, "PUBLISHED", 2
         ),
         DemoEvent(
-            12, "Lumières du Désert",
-            "Soixante tirages grand format consacrés aux paysages sahariens, en présence de la photographe.",
-            "Exposition", "Ouarzazate — Musée du Cinéma", 14, 10, 0, 100, 30.0, "PUBLISHED", 7
+            12, "Lumières des Alpes",
+            "Soixante tirages grand format consacrés aux paysages de montagne, en présence de la photographe.",
+            "Exposition", "Grenoble — Maison de la Montagne", 14, 10, 0, 100, 9.0, "PUBLISHED", 7
         ),
         DemoEvent(
             13, "Tournoi de Padel en Double",
             "Phase de poules le matin, finales l'après-midi. Raquettes disponibles à la location.",
-            "Sport", "Casablanca — Padel Club Anfa", 16, 9, 0, 32, 100.0, "PUBLISHED", 5
+            "Sport", "Toulouse — Padel Club Garonne", 16, 9, 0, 32, 24.0, "PUBLISHED", 5
         ),
         DemoEvent(
             14, "Festival Électro sur la Plage",
             "Huit DJ, deux scènes et des food trucks jusqu'au bout de la nuit.",
-            "Concert", "Essaouira — Plage de la Kasbah", 21, 18, 0, 500, 350.0, "PUBLISHED", 4
+            "Concert", "Biarritz — Grande Plage", 21, 18, 0, 500, 55.0, "PUBLISHED", 4
         ),
         DemoEvent(
             15, "Marché des Saveurs du Monde",
             "Trente stands, des démonstrations de cuisine et un coin enfants. Entrée libre sur inscription.",
-            "Gastronomie", "Rabat — Jardin d'Essais", 23, 11, 0, 250, 0.0, "PUBLISHED", 6
+            "Gastronomie", "Strasbourg — Place Kléber", 23, 11, 0, 250, 0.0, "PUBLISHED", 6
         ),
         DemoEvent(
             16, "Initiation à la Poterie",
             "Façonnez votre premier bol au tour. L'émaillage et la cuisson sont compris dans le tarif.",
-            "Atelier", "Safi — Colline des Potiers", 28, 14, 30, 10, 190.0, "PUBLISHED", 7
+            "Atelier", "Limoges — Atelier de la Porcelaine", 28, 14, 30, 10, 49.0, "PUBLISHED", 7
         ),
         DemoEvent(
             17, "Forum Emploi & Startups",
             "Rencontrez quarante entreprises qui recrutent, avec relecture de CV et entretiens express.",
-            "Conférence", "Casablanca — Parc des Expositions", 30, 9, 0, 400, 0.0, "PUBLISHED", 2
+            "Conférence", "Paris — Porte de Versailles", 30, 9, 0, 400, 0.0, "PUBLISHED", 2
         ),
         DemoEvent(
             18, "Ciné-Concert Symphonique",
             "Un orchestre de soixante musiciens rejoue en direct les grandes musiques de films.",
-            "Concert", "Rabat — Théâtre Mohammed V", 40, 20, 0, 350, 260.0, "PUBLISHED", 5
+            "Concert", "Lyon — Auditorium Maurice-Ravel", 40, 20, 0, 350, 42.0, "PUBLISHED", 5
         ),
         DemoEvent(
             19, "Jeux Vidéo Rétro",
             "Quarante ans de consoles à voir et à essayer, avec un tournoi de bornes d'arcade.",
-            "Exposition", "Fès — Espace Batha", 44, 10, 30, 150, 45.0, "PUBLISHED", 4
+            "Exposition", "Montpellier — Halle Tropisme", 44, 10, 30, 150, 12.0, "PUBLISHED", 4
         ),
         DemoEvent(
             20, "Hackathon Mobile 24 h",
             "Par équipes de quatre, imaginez et présentez une application utile en vingt-quatre heures.",
-            "Conférence", "Casablanca — Tech Hub", -6, 9, 0, 60, 0.0, "PUBLISHED", 2
+            "Conférence", "Lyon — La Fabrique Numérique", -6, 9, 0, 60, 0.0, "PUBLISHED", 2
         ),
         DemoEvent(
-            21, "Fusion Gnawa Live",
-            "Une rencontre entre maîtres gnawas et musiciens de jazz pour une soirée unique.",
-            "Concert", "Essaouira — Scène Moulay Hassan", -15, 21, 0, 180, 130.0, "PUBLISHED", 4
+            21, "Fusion Afro-Jazz Live",
+            "Une rencontre entre percussionnistes et musiciens de jazz pour une soirée unique.",
+            "Concert", "Marseille — Friche la Belle de Mai", -15, 21, 0, 180, 22.0, "PUBLISHED", 4
         ),
         DemoEvent(
             22, "Brunch Solidaire",
             "Un brunch à partager dont tous les bénéfices sont reversés à une association locale.",
-            "Gastronomie", "Rabat — Villa des Oudayas", -30, 11, 0, 40, 90.0, "PUBLISHED", 6
+            "Gastronomie", "Nantes — Jardin des Plantes", -30, 11, 0, 40, 18.0, "PUBLISHED", 6
         ),
         DemoEvent(
             23, "Créer son Premier Podcast",
             "Écriture, prise de son et montage : enregistrez votre épisode pilote dans la journée.",
-            "Atelier", "Rabat — Studio Onde", 33, 10, 0, 12, 170.0, "DRAFT", 2
+            "Atelier", "Paris — Studio Onde", 33, 10, 0, 12, 39.0, "DRAFT", 2
         ),
         DemoEvent(
             24, "Course de Nuit 5 km",
-            "Parcours éclairé à la lampe frontale à travers la palmeraie, annulé pour cause de travaux.",
-            "Sport", "Marrakech — Palmeraie", 11, 20, 0, 150, 70.0, "CANCELLED", 5
+            "Parcours éclairé à la lampe frontale au bord du lac, annulé pour cause de travaux.",
+            "Sport", "Annecy — Le Pâquier", 11, 20, 0, 150, 12.0, "CANCELLED", 5
         )
     )
 

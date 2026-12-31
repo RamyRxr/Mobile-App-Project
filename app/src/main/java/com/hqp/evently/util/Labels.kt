@@ -6,8 +6,8 @@ import java.util.Locale
 object Labels {
     fun price(amount: Double): String = when {
         amount == 0.0 -> "Gratuit"
-        amount % 1.0 == 0.0 -> String.format(Locale.FRENCH, "%.0f MAD", amount)
-        else -> String.format(Locale.FRENCH, "%.2f MAD", amount)
+        amount % 1.0 == 0.0 -> String.format(Locale.FRENCH, "%.0f\u00A0€", amount)
+        else -> String.format(Locale.FRENCH, "%.2f\u00A0€", amount)
     }
 
     fun spotsLeft(count: Int): String = when (count) {

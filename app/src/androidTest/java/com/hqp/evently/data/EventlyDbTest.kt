@@ -55,7 +55,7 @@ class EventlyDbTest {
     ): EventInput {
         val dateMillis = com.hqp.evently.util.Validators.parseEventDateTime(futureDateText())!!
         return EventInput(title, "Une description suffisamment longue pour être valide.", category,
-            "Rabat", dateMillis, capacity, price, status)
+            "Lyon", dateMillis, capacity, price, status)
     }
 
     @Test
@@ -96,7 +96,7 @@ class EventlyDbTest {
     @Test
     fun registers_updates_profile_and_changes_password() {
         val registered = container.userRepository.register(
-            "Karim Bennani", "karim@example.com", "+212 600 111 222", "Karim123!", Role.CLIENT
+            "Karim Bennani", "karim@example.com", "+33 600 111 222", "Karim123!", Role.CLIENT
         ).getOrThrow()
         assertEquals(Role.CLIENT, registered.role)
         assertTrue(container.userRepository.register(
@@ -108,9 +108,9 @@ class EventlyDbTest {
 
         login("karim@example.com", "Karim123!")
         val updated = container.userRepository.updateProfile(
-            registered.id, "Karim Bennani", "karim@example.com", "+212 600 999 888"
+            registered.id, "Karim Bennani", "karim@example.com", "+33 600 999 888"
         ).getOrThrow()
-        assertEquals("+212 600 999 888", updated.phone)
+        assertEquals("+33 600 999 888", updated.phone)
 
         assertTrue(container.userRepository.changePassword(registered.id, "WrongPass1!", "NewPass123!").isFailure)
         assertTrue(container.userRepository.changePassword(registered.id, "Karim123!", "NewPass123!").isSuccess)
@@ -200,7 +200,7 @@ class EventlyDbTest {
         container.dbHelper.writableDatabase.execSQL(
             "INSERT INTO events (title, description, category, location, event_date, capacity, price, status, " +
                 "organizer_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            arrayOf("Événement passé", "Un événement déjà terminé pour le test.", "Atelier", "Rabat",
+            arrayOf("Événement passé", "Un événement déjà terminé pour le test.", "Atelier", "Lyon",
                 pastDate, 10, 0.0, "PUBLISHED", organizer.id, now, now)
         )
         val id = container.dbHelper.writableDatabase.rawQuery("SELECT MAX(id) FROM events", null).use {

@@ -16,7 +16,7 @@ class ValidatorsTest {
     @Test
     fun `registration accepts valid data`() {
         val errors = Validators.validateRegistration(
-            "Nadia Idrissi", "nadia@example.com", "+212 612 345 678", "Secret123!", "Secret123!"
+            "Nadia Idrissi", "nadia@example.com", "+33 612 345 678", "Secret123!", "Secret123!"
         )
         assertTrue(errors.isEmpty())
     }
@@ -46,9 +46,9 @@ class ValidatorsTest {
     @Test
     fun `phone is optional and validates digit count`() {
         assertTrue(Validators.validateRegistration("Sara Amrani", "sara@example.com", "", "abc12345", "abc12345").isEmpty())
-        assertTrue(Validators.isValidPhone("+212 612-345-678"))
+        assertTrue(Validators.isValidPhone("+33 612-345-678"))
         assertFalse(Validators.isValidPhone("12345"))
-        assertFalse(Validators.isValidPhone("+212 abcdefgh"))
+        assertFalse(Validators.isValidPhone("+33 abcdefgh"))
     }
 
     @Test
@@ -59,7 +59,7 @@ class ValidatorsTest {
 
     @Test
     fun `profile validation rejects blank name and bad email`() {
-        val errors = Validators.validateProfile("  ", "bad@", "+212 600000000")
+        val errors = Validators.validateProfile("  ", "bad@", "+33 600000000")
         assertEquals(setOf(Validators.FIELD_NAME, Validators.FIELD_EMAIL), errors.keys)
     }
 
@@ -91,7 +91,7 @@ class ValidatorsTest {
     fun `event validation accepts valid event`() {
         val result = Validators.validateEvent(
             "Sommet Innovation", "Une conférence sur l'innovation et la technologie.",
-            "Conférence", "Rabat", futureDate, "120", "0", now
+            "Conférence", "Lyon", futureDate, "120", "0", now
         )
         assertTrue(result.isValid)
         assertEquals(120, result.capacity)
@@ -102,7 +102,7 @@ class ValidatorsTest {
     fun `event validation rejects past dates, bad capacity and negative price`() {
         val result = Validators.validateEvent(
             "Sommet Innovation", "Une conférence sur l'innovation et la technologie.",
-            "Conférence", "Rabat", "2026-01-01 10:00", "0", "-5", now
+            "Conférence", "Lyon", "2026-01-01 10:00", "0", "-5", now
         )
         assertEquals(
             setOf(Validators.FIELD_DATE, Validators.FIELD_CAPACITY, Validators.FIELD_PRICE),
@@ -116,7 +116,7 @@ class ValidatorsTest {
         listOf("NaN", "Infinity", "-Infinity").forEach { price ->
             val result = Validators.validateEvent(
                 "Atelier Design", "Session pratique sur les interfaces mobiles.",
-                "Atelier", "Casablanca", futureDate, "30", price, now
+                "Atelier", "Paris", futureDate, "30", price, now
             )
             assertTrue(result.errors.containsKey(Validators.FIELD_PRICE))
             assertFalse(result.isValid)
@@ -127,7 +127,7 @@ class ValidatorsTest {
     fun `event validation allows comma decimal separator and free events`() {
         val result = Validators.validateEvent(
             "Atelier Design", "Session pratique sur les interfaces mobiles.",
-            "Atelier", "Casablanca", futureDate, "30", "150,50", now
+            "Atelier", "Paris", futureDate, "30", "150,50", now
         )
         assertTrue(result.isValid)
         assertEquals(150.5, result.price!!, 0.001)

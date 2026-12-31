@@ -118,7 +118,7 @@ private fun EventForm(viewModel: EventFormViewModel, onSaved: () -> Unit) {
             EventlyTextField(
                 price, viewModel::setPrice, "Prix",
                 error = errors[Validators.FIELD_PRICE], keyboardType = KeyboardType.Decimal,
-                suffix = "MAD", imeAction = ImeAction.Done, modifier = Modifier.weight(1f)
+                suffix = "€", imeAction = ImeAction.Done, modifier = Modifier.weight(1f)
             )
         }
         StatusPicker(status, viewModel::setStatus)

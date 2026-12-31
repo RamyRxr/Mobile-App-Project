@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 class DateRangeTest {
-    private val zone = ZoneId.of("Africa/Casablanca")
+    private val zone = ZoneId.of("Europe/Paris")
     private val now = at("2026-12-31T19:30:00")
 
     private fun at(text: String): Long = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()

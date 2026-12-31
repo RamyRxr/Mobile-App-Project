@@ -7,8 +7,8 @@ class LabelsTest {
     @Test
     fun `price is free, whole or with cents`() {
         assertEquals("Gratuit", Labels.price(0.0))
-        assertEquals("150 MAD", Labels.price(150.0))
-        assertEquals("99,50 MAD", Labels.price(99.5))
+        assertEquals("150\u00A0€", Labels.price(150.0))
+        assertEquals("99,50\u00A0€", Labels.price(99.5))
     }
 
     @Test

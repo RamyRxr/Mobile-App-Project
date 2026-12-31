@@ -330,36 +330,36 @@ Note: in both `schema.sql` and the app, dates are relative to the day the databa
 
 The login screen's **"Comptes de démonstration"** card pre-fills email and password in one tap.
 
-The seed also creates 4 more organizers (password `Organizer123!`) and 24 more clients (password `Client123!`), for example `sofia.marchetti@example.com` and `emma.laurent@example.com`. Every account has its own salt. All these people are fictional.
+The seed also creates 4 more organizers (password `Organizer123!`) and 24 more clients (password `Client123!`), for example `sofia.marchetti@example.com` and `emma.laurent@example.com`. Every account has its own salt. All these people are fictional, and the events take place in French cities.
 
 **Seeded catalog (24 events):**
 
-| # | Title | Category | Days from install | Booked / capacity | Price | Status | Organizer |
+| # | Title | Category | Days from install | Booked / capacity | Price (€) | Status | Organizer |
 |---|---|---|---:|---:|---:|---|---|
 | 1 | Sommet Innovation & IA | Conférence | +3 | 23 / 120 | 0 | PUBLISHED | Ramy |
-| 2 | Atelier Design d'Interfaces | Atelier | +7 | 18 / 30 | 150 | PUBLISHED | Ramy |
-| 3 | Nuit Jazz au Théâtre | Concert | +12 | 19 / 200 | 220 | PUBLISHED | Ramy |
-| 4 | Marathon Urbain 10 km | Sport | +18 | 21 / 300 | 50 | PUBLISHED | Rey |
-| 5 | Exposition Art Contemporain | Exposition | +25 | 0 / 80 | 40 | DRAFT | Ramy |
-| 6 | Dégustation Cuisine Méditerranéenne | Gastronomie | +35 | 7 / 60 | 320 | CANCELLED | Rey |
+| 2 | Atelier Design d'Interfaces | Atelier | +7 | 18 / 30 | 45 | PUBLISHED | Ramy |
+| 3 | Nuit Jazz au Théâtre | Concert | +12 | 19 / 200 | 28 | PUBLISHED | Ramy |
+| 4 | Marathon Urbain 10 km | Sport | +18 | 21 / 300 | 15 | PUBLISHED | Rey |
+| 5 | Exposition Art Contemporain | Exposition | +25 | 0 / 80 | 8 | DRAFT | Ramy |
+| 6 | Dégustation Cuisine Méditerranéenne | Gastronomie | +35 | 7 / 60 | 65 | CANCELLED | Rey |
 | 7 | Yoga au Lever du Soleil | Sport | +1 | 16 / 25 | 0 | PUBLISHED | Sofia Marchetti |
-| 8 | Masterclass Pâtisserie Française | Gastronomie | +4 | 12 / 12 | 280 | PUBLISHED | Ramy |
-| 9 | Scène Ouverte Rock & Folk | Concert | +5 | 18 / 90 | 60 | PUBLISHED | Lucas Moreau |
+| 8 | Masterclass Pâtisserie Française | Gastronomie | +4 | 12 / 12 | 75 | PUBLISHED | Ramy |
+| 9 | Scène Ouverte Rock & Folk | Concert | +5 | 18 / 90 | 10 | PUBLISHED | Lucas Moreau |
 | 10 | Cybersécurité pour Tous | Conférence | +9 | 13 / 70 | 0 | PUBLISHED | Amara Diallo |
-| 11 | Atelier Photo de Rue | Atelier | +10 | 13 / 15 | 120 | PUBLISHED | Ramy |
-| 12 | Lumières du Désert | Exposition | +14 | 9 / 100 | 30 | PUBLISHED | Elena Petrova |
-| 13 | Tournoi de Padel en Double | Sport | +16 | 20 / 32 | 100 | PUBLISHED | Lucas Moreau |
-| 14 | Festival Électro sur la Plage | Concert | +21 | 24 / 500 | 350 | PUBLISHED | Sofia Marchetti |
+| 11 | Atelier Photo de Rue | Atelier | +10 | 13 / 15 | 35 | PUBLISHED | Ramy |
+| 12 | Lumières des Alpes | Exposition | +14 | 9 / 100 | 9 | PUBLISHED | Elena Petrova |
+| 13 | Tournoi de Padel en Double | Sport | +16 | 20 / 32 | 24 | PUBLISHED | Lucas Moreau |
+| 14 | Festival Électro sur la Plage | Concert | +21 | 24 / 500 | 55 | PUBLISHED | Sofia Marchetti |
 | 15 | Marché des Saveurs du Monde | Gastronomie | +23 | 15 / 250 | 0 | PUBLISHED | Amara Diallo |
-| 16 | Initiation à la Poterie | Atelier | +28 | 6 / 10 | 190 | PUBLISHED | Elena Petrova |
+| 16 | Initiation à la Poterie | Atelier | +28 | 6 / 10 | 49 | PUBLISHED | Elena Petrova |
 | 17 | Forum Emploi & Startups | Conférence | +30 | 24 / 400 | 0 | PUBLISHED | Ramy |
-| 18 | Ciné-Concert Symphonique | Concert | +40 | 11 / 350 | 260 | PUBLISHED | Lucas Moreau |
-| 19 | Jeux Vidéo Rétro | Exposition | +44 | 5 / 150 | 45 | PUBLISHED | Sofia Marchetti |
+| 18 | Ciné-Concert Symphonique | Concert | +40 | 11 / 350 | 42 | PUBLISHED | Lucas Moreau |
+| 19 | Jeux Vidéo Rétro | Exposition | +44 | 5 / 150 | 12 | PUBLISHED | Sofia Marchetti |
 | 20 | Hackathon Mobile 24 h | Conférence | -6 | 23 / 60 | 0 | PUBLISHED | Ramy |
-| 21 | Fusion Gnawa Live | Concert | -15 | 19 / 180 | 130 | PUBLISHED | Sofia Marchetti |
-| 22 | Brunch Solidaire | Gastronomie | -30 | 17 / 40 | 90 | PUBLISHED | Amara Diallo |
-| 23 | Créer son Premier Podcast | Atelier | +33 | 0 / 12 | 170 | DRAFT | Ramy |
-| 24 | Course de Nuit 5 km | Sport | +11 | 10 / 150 | 70 | CANCELLED | Lucas Moreau |
+| 21 | Fusion Afro-Jazz Live | Concert | -15 | 19 / 180 | 22 | PUBLISHED | Sofia Marchetti |
+| 22 | Brunch Solidaire | Gastronomie | -30 | 17 / 40 | 18 | PUBLISHED | Amara Diallo |
+| 23 | Créer son Premier Podcast | Atelier | +33 | 0 / 12 | 39 | DRAFT | Ramy |
+| 24 | Course de Nuit 5 km | Sport | +11 | 10 / 150 | 12 | CANCELLED | Lucas Moreau |
 
 **Seeded bookings (344):** `client@evently.app` has one of each kind to show: upcoming (#1, #2, #14), past (#20), an event called off by its organizer (#24) and a booking cancelled by the client (#12) that can be booked again. Event #8 is full, so it shows the "complet" case.
 
